@@ -47,7 +47,7 @@ window.VISITE=[
   {"s":"Revenons en mai 1976. Les champs sont pâles, les fossés à sec, et le niveau de la boire est au plus bas.","v":"Revenons en mai soixante-seize. Les champs sont pâles, les fossés à sec, et le niveau de la boire est au plus bas."},
   {"s":"Cette année-là, l'eau si basse laisse deviner, près de la rive, un dolmen immergé jusque-là inconnu.","zone":[{"r":[407372,6708354,30],"n":"Le dolmen"}]},
   {"s":"Sept dalles de grès dressées, qui dépassent à peine du fond vaseux, forment une chambre d'environ cinq mètres sur deux."},
-  {"s":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en 1978 dans le Bulletin de la Société préhistorique française.","v":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en soixante-dix-huit dans le Bulletin de la Société préhistorique française."},
+  {"s":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en 1978 dans le Bulletin de la Société préhistorique française.","v":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en soixante-dix-huit dans le Bulletin de la Société préhistorique française.","lien":{"t":"Le plan du dolmen : M. Gruet, G. Collin, A. Braguier, BSPF, 1978 (Persée)","u":"https://www.persee.fr/doc/bspf_0249-7638_1978_num_75_1_8543"}},
   {"s":"En 1992, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habitée depuis le Néolithique.","v":"En quatre-vingt-douze, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habitée depuis le Néolithique.","im":1}
 ]},
 {"t":"La carrière de l'ouest","a":"1949","f":"1976","x":407450,"y":6708520,"z":2,"seq":[
