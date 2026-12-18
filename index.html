@@ -180,6 +180,26 @@ body.docu #cartouche{display:none}
 #figure a{color:var(--encre)}
 body.docu #epoque{display:block}
 @media (max-width:600px){#epoque{font-size:24px}#figure{top:60px;right:12px;width:62vw}}
+@media (min-width:641px){
+  /* grand écran : la phrase dite s'affiche en sous-titre au-dessus d'un lecteur compact, sur deux lignes, qui laisse voir la photo */
+  #notice.visite{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;bottom:14px;width:min(640px,calc(100% - 24px));padding:6px 12px 8px;border-top-width:3px;background:rgba(243,241,234,.94)}
+  #notice.visite #n-etape{grid-row:1;grid-column:1;margin:0;font-size:11px}
+  #notice.visite h2{grid-row:1;grid-column:2/4;margin:0 30px 0 0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #notice.visite #lecteur{grid-row:2;grid-column:1/3;margin-top:6px;gap:8px}
+  #notice.visite .actions{grid-row:2;grid-column:3;margin-top:6px;gap:5px;flex-wrap:nowrap}
+  #notice.visite #n-lien{display:none!important}
+  #notice.visite #bascule{margin-right:0;font-size:12px;padding:6px 8px}
+  #jouer,#son,#vitesse,#notice.visite #prec,#notice.visite #suiv{width:36px;height:36px}
+  #jouer svg,#son svg,#prec svg,#suiv svg{width:20px;height:20px}
+  #vitesse{font-size:12px!important}
+  #notice.visite #fermer{top:5px;right:6px;width:24px;height:24px}
+  #n-texte{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:min(900px,calc(100vw - 24px));margin:0 0 14px;padding:0 4px;box-sizing:border-box;min-height:0;text-align:center;font-size:21px;line-height:1.6;font-weight:500;color:#fff;pointer-events:none}
+  #n-texte span{display:none;opacity:1}
+  #n-texte span.ici{display:inline;background:rgba(10,12,15,.8);padding:3px 10px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+}
+.leaflet-projo-pane svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.pointille{animation:defile 1.4s linear infinite}
+@keyframes defile{to{stroke-dashoffset:-26}}
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -263,6 +283,7 @@ body.docu #epoque{display:block}
 <script src="leaflet.js"></script>
 <script src="tiles.js"></script>
 <script src="lieux.js"></script>
+<script src="formes.js"></script>
 <script src="visite.js"></script>
 <script src="audio/reperes.js"></script>
 <script>
@@ -441,7 +462,7 @@ body.docu #epoque{display:block}
   var VISITE=window.VISITE||[],TRACES=window.TRACES||{},REPERES=window.REPERES||[];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier=false,voix='',dit=null,ditFini=false;
-  var T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
+  var cmpF='',T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
   var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
   map.createPane('projo').style.zIndex=450;map.getPane('projo').style.pointerEvents='none';
   var projo=L.layerGroup().addTo(map);
@@ -478,36 +499,34 @@ body.docu #epoque{display:block}
     var prec=p<0?0:q[p].bat?1:q[p].im,n=prec?2*q[k].bat:2*q[k].bat-1,ph=Math.floor((tv-deb[k])/BAT);
     return {im:ph>=n?1:(ph%2===0)===!prec?1:0,bat:true};
   }
-  function ellipse(c){var p=[],k,a;for(k=0;k<48;k++){a=k/24*Math.PI;p.push([c[1]+(c[3]||c[2])*Math.sin(a),c[0]+c[2]*Math.cos(a)]);}return p;}
+  // Lieux mis en lumière : un contour jaune en pointillés sur la forme réelle du lieu (f = forme de formes.js, ou p = points),
+  // un cercle (r = x, y, rayon en m) ou une ligne (ln = points), avec un nom n posé au point le plus au nord
+  var FORMES=window.FORMES||{};
+  function points(z){if(z.f&&FORMES[z.f])return FORMES[z.f];if(z.p)return z.p;if(z.ln)return z.ln;
+    if(z.r){var p=[],k,a;for(k=0;k<48;k++){a=k/24*Math.PI;p.push([z.r[0]+z.r[2]*Math.cos(a),z.r[1]+z.r[2]*Math.sin(a)]);}return p;}return [];}
   var vol=false,zvu=0;
-  function eclairer(zs){ // met des lieux en lumière : la carte s'assombrit autour des ellipses, les routes sont surlignées
+  function eclairer(zs){
     var pane=map.getPane('projo');
     if(!zs||!zs.length){zvu=0;pane.style.opacity=0;return;}
     var cle=JSON.stringify(zs);zvu=1;pane.style.opacity=vol?0:1;if(cle===zcle)return;
     zcle=cle;projo.clearLayers();
-    var trous=zs.filter(function(z){return z.c;}).map(function(z){return ellipse(z.c);});
-    var ims=zs.filter(function(z){return z.i;});
-    if(trous.length||ims.length){var b=emprise.pad(4);
-      L.polygon([[b.getSouthWest(),b.getNorthWest(),b.getNorthEast(),b.getSouthEast()]].concat(trous),{pane:'projo',renderer:rprojo,interactive:false,stroke:false,fillColor:'#000',fillOpacity:.5}).addTo(projo);
-      trous.forEach(function(t){L.polygon(t,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#fff',weight:2,opacity:.95}).addTo(projo);});}
-    zs.forEach(function(z){
-      if(z.l&&TRACES[z.l]){var pts=TRACES[z.l].map(function(p){return [p[1],p[0]];});
-        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#fff',weight:10,opacity:.5,lineJoin:'round'}).addTo(projo);
-        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:4,opacity:1,lineJoin:'round'}).addTo(projo);}
-      if(z.i)L.imageOverlay(z.i,[[z.b[1],z.b[0]],[z.b[3],z.b[2]]],{pane:'projo',interactive:false}).addTo(projo); // un plan calé sur la carte
-      if(z.n&&(z.c||z.i||z.p)){var m=L.marker(z.c?[z.c[1]+(z.c[3]||z.c[2]),z.c[0]]:z.p?[z.p[1],z.p[0]]:[z.b[3],(z.b[0]+z.b[2])/2],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
+    zs.forEach(function(z){var pts=points(z);if(!pts.length)return;
+      var ll=pts.map(function(p){return [p[1],p[0]];}),Forme=z.ln?L.polyline:L.polygon;
+      Forme(ll,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#14161a',weight:6,opacity:.45,lineJoin:'round',lineCap:'round'}).addTo(projo);
+      Forme(ll,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#ffd23f',weight:3,opacity:1,dashArray:'7 6',lineJoin:'round',lineCap:'round',className:'pointille'}).addTo(projo);
+      if(z.n){var h=pts[0];pts.forEach(function(p){if(p[1]>h[1])h=p;});
+        var m=L.marker([h[1],h[0]],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
         m.getElement().firstChild.textContent=z.n;}
     });
   }
   function etroit(){return map.getSize().x<700;}
-  function marges(){return etroit()?{paddingTopLeft:[14,58],paddingBottomRight:[14,el('notice').offsetHeight+22]}:{};}
+  function marges(){return {paddingTopLeft:[20,etroit()?58:70],paddingBottomRight:[20,el('notice').offsetHeight+(etroit()?22:80)]};}
   function cadre(v){ // petit écran : on recule d'un cran et on remonte le sujet au-dessus du panneau
-    if(!etroit()||v.length===4)return v;
-    var z=v[2]-1,p=map.project([v[1],v[0]],z);p.y+=(el('notice').offsetHeight-40)/2;var c=map.unproject(p,z);return [c.lng,c.lat,z];}
+    if(v.length===4)return v; // sur grand écran aussi, le sujet remonte au-dessus du lecteur et des sous-titres
+    var z=v[2]-(etroit()?1:0),p=map.project([v[1],v[0]],z);p.y+=(el('notice').offsetHeight+(etroit()?-40:50))/2;var c=map.unproject(p,z);return [c.lng,c.lat,z];}
   function boite(zs){ // emprise des lieux mis en lumière, pour les cadrer d'office sur petit écran
     var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-    (zs||[]).forEach(function(z){var b=z.c?[z.c[0]-z.c[2],z.c[1]-(z.c[3]||z.c[2]),z.c[0]+z.c[2],z.c[1]+(z.c[3]||z.c[2])]:z.i?z.b:z.p?[z.p[0]-70,z.p[1]-90,z.p[0]+70,z.p[1]+50]:null;
-      if(b){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3]);}});
+    (zs||[]).forEach(function(z){points(z).forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});});
     if(x1<x0)return null;var m=Math.max(x1-x0,y1-y0)*.18;return [x0-m,y0-m,x1+m,y1+m];}
   function camera(v,dur,vite){v=cadre(v); // un changement d'échelle se fait en vol ; à échelle égale, c'est un travelling qui dure le temps de la phrase
     var b=v.length===4&&[[v[1],v[0]],[v[3],v[2]]];
@@ -530,10 +549,14 @@ body.docu #epoque{display:block}
     var fs=(son?[q[ici]]:[]).filter(function(s){return s.fig;}),fg=el('figure');fg.hidden=!fs.length; // une illustration, le temps d'une phrase
     if(fs.length){var f=fs[0].fig,im=fg.firstChild,a=fg.lastChild.firstChild;if(im.getAttribute('src')!==f.src)im.src=f.src;a.textContent=f.leg;a.href=f.u;}
   }
+  function visible(b){ // le lieu tient-il dans la partie de la carte que ne couvrent ni le lecteur ni les sous-titres ?
+    var s=map.getSize(),bas=s.y-el('notice').offsetHeight-90,p=map.latLngToContainerPoint([b[3],b[0]]),q=map.latLngToContainerPoint([b[1],b[2]]);
+    return p.x>=20&&q.x<=s.x-20&&p.y>=70&&q.y<=bas;}
   function entrer(j){var s=VISITE[etape].seq[j];seg=j;manuel=false;soustitre();
-    var bz=etroit()&&boite(s.zone),du=((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit;
+    if(s.f&&s.f!==cmpF){cmpF=s.f;if(fond)choisir(cmpVal(cmpF));} // la phrase change d'image de comparaison (pendant que la photo ancienne la cache)
+    var b=boite(s.zone),bz=b&&(etroit()||(!s.vue&&!visible(b)))?b:null,du=((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit;
     if(bz)camera(bz,du,true);
-    else if(s.vue)camera(s.vue,du,!!(s.zone&&s.zone.some(function(z){return z.c||z.i;})));
+    else if(s.vue)camera(s.vue,du,!!(s.zone&&s.zone.length));
     eclairer(s.zone);}
   function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
   function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien
@@ -581,7 +604,7 @@ body.docu #epoque{display:block}
     muet:ico('<path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',1),
     prec:ico('<path d="M14.5 5.5L8 12l6.5 6.5"/>',1),suiv:ico('<path d="M9.5 5.5L16 12l-6.5 6.5"/>',1)};
   function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
-  function nomImage(e,apres){return nom(!apres?(e.a||'1949'):e.f);}
+  function nomImage(e,apres){return nom(!apres?(e.a||'1949'):(etape>=0&&VISITE[etape]===e?cmpF:e.f));}
   var manuel=false,glisse=false;
   function boutons2(){var j=el('jouer'),ip=joue?'pause':'lire',t=joue?'Mettre en pause':'Lecture';
     if(j.dataset.i!==ip){j.dataset.i=ip;j.innerHTML=ICO[ip];}j.title=t;j.setAttribute('aria-label',t);
@@ -626,7 +649,7 @@ body.docu #epoque{display:block}
     if(i===VISITE.length-1){el('suiv').textContent='Fin';el('suiv').title='Terminer la visite';}else{el('suiv').innerHTML=ICO.suiv;el('suiv').title='Étape suivante';}
     el('prec').setAttribute('aria-label',el('prec').title);el('suiv').setAttribute('aria-label',el('suiv').title);
     el('bascule').hidden=!cmp;manuel=false;
-    regler(cmp,e.a,e.f);img=0;fondVu(0,0);ov.style.transitionDuration='';ov.style.opacity=cmp?0:'';epoque(e,0);
+    cmpF=e.f;regler(cmp,e.a,e.f);img=0;fondVu(0,0);ov.style.transitionDuration='';ov.style.opacity=cmp?0:'';epoque(e,0);
     T=0;repos=0;seg=-1;chg=horl;D=estime(e);minuter(i);ech0=ech;ech1=ech>1.03?1:1.06;el('curseur').value=0;el('temps').textContent='0:00 / '+mmss((REPERES[i]&&REPERES[i].d)||D);
     eclairer(null);soustitre();
     var but=e.x?null:emprise;
