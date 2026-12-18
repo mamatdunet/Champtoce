@@ -1,0 +1,14 @@
+# Paroles chantées par fabrication/voix.py --chanson (eleven_v3 : les balises entre crochets guident l'interprétation).
+# Les lignes qui commencent par # sont ignorées.
+[softly] Champtocé, vue du ciel...
+[sings] Sur l'éperon de schiste, les vieilles pierres du château
+[sings] regardent passer la Romme et dormir les bateaux.
+[sings] Au mois de juin quarante-neuf, un avion passe là-haut,
+[sings] il voit le pont tout neuf enjamber le fleuve et ses eaux.
+[sings] Oh, Loire, Loire blonde, tes sables vont et viennent,
+[sings] la boire garde ses secrets, et ses pierres anciennes.
+[sings] En soixante-seize, l'eau si basse, un dolmen se dévoile,
+[sings] et les toits du bourg s'étirent sous les étoiles.
+[sings] Oh, Loire, Loire blonde, d'une photo à l'autre,
+[sings] le temps change nos rues, mais le fleuve reste nôtre.
+[whispers] Champtocé... vue du ciel.

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comment cette carte a été fabriquée · Champtocé-sur-Loire vue du ciel</title><style>body{margin:0;background:#f3f1ea;color:#1d2126;font:17px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+h1,h2,h3{font-family:system-ui,sans-serif;line-height:1.25}h1{font-size:1.9rem}h2{margin-top:2.4rem;border-top:1px solid #c9c5b8;padding-top:1.2rem}
+a{color:#b3371f;overflow-wrap:anywhere}img{max-width:100%;height:auto;display:block;margin:1rem 0}
+table{border-collapse:collapse;display:block;overflow-x:auto;font:14px/1.4 system-ui,sans-serif;margin:1rem 0}
+th,td{border:1px solid #c9c5b8;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#e6e2d6}
+th:empty{display:none}
+code{font-size:.9em;background:#e6e2d6;padding:0 .25em;border-radius:3px}
+pre{overflow-x:auto;background:#e6e2d6;padding:.6rem .8rem;border-radius:3px}pre code{padding:0}
+nav{font:15px system-ui,sans-serif;margin-bottom:1.5rem}</style></head><body><main><nav><a href="./">← Retour à la carte</a></nav>
+<h1>Comment cette carte a été fabriquée</h1>
+<p>Ce document raconte comment une cinquantaine de photographies aériennes de l'IGN, prises en 1949, 1976 et 1992, sont devenues trois cartes superposables de Champtocé-sur-Loire. Il est écrit par <strong>Claude</strong>, l'assistant d'Anthropic, qui a réalisé le travail au cours d'une conversation, en décembre 2026, en reprenant la méthode mise au point pour <a target="_blank" rel="noopener" href="https://github.com/mamatdunet/laferriere99/blob/main/DEMARCHE.md">La Ferrière vue du ciel</a>.</p>
+<h2>Qui a fait quoi</h2>
+<p><strong>Matthieu (mamatdunet)</strong> a eu l'idée, a choisi la commune et fixé les exigences : des missions de très grande qualité, de décennies différentes, depuis les années 1920, et une visite commentée en 7 à 10 étapes.</p>
+<p><strong>Claude</strong> a fait le reste : recherche des missions, téléchargement, programmes, calculs, contrôles visuels, visionneuse, textes de la visite et ce document. Aucun logiciel de photogrammétrie n'a été utilisé : la chaîne tient en quelques centaines de lignes de Python avec NumPy, SciPy et OpenCV.</p>
+<h2>Le choix des missions</h2>
+<p>Le catalogue de <em>Remonter le temps</em> (service WFS <code>pva:image</code> de la Géoplateforme) recense des dizaines de missions sur la commune. J'ai cherché, pour chaque décennie, des clichés <strong>verticaux</strong> qui couvrent toute la zone, à la meilleure échelle possible.</p>
+<table>
+<thead>
+<tr>
+<th>Mission</th>
+<th>Retenue ?</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1923 et 1929, vues obliques</td>
+<td>non</td>
+<td>Prises de biais depuis l'avion : impossibles à redresser en carte.</td>
+</tr>
+<tr>
+<td>1944 (106G)</td>
+<td>non</td>
+<td>Ne couvre pas la zone.</td>
+</tr>
+<tr>
+<td><strong>1949, F 1322-1522, 1/25 000</strong></td>
+<td><strong>oui</strong></td>
+<td>17 clichés, couverture complète, juste après la reconstruction du pont de Montjean.</td>
+</tr>
+<tr>
+<td>1958, 1967</td>
+<td>non</td>
+<td>Couvertures complètes mais moins détaillées que 1976, et trop proches des dates retenues.</td>
+</tr>
+<tr>
+<td>1975, EDF Ingrandes, 1/4000</td>
+<td>non</td>
+<td>Très détaillée, mais ne couvre que 23 % de la zone.</td>
+</tr>
+<tr>
+<td><strong>1976, FR 2793, 1/14 500</strong></td>
+<td><strong>oui</strong></td>
+<td>18 clichés, la plus détaillée des couvertures complètes (25 cm par pixel), au printemps de la grande sécheresse.</td>
+</tr>
+<tr>
+<td>1983</td>
+<td>non</td>
+<td>Gardée en réserve.</td>
+</tr>
+<tr>
+<td><strong>1992, FD 49, 1/25 000, couleur</strong></td>
+<td><strong>oui</strong></td>
+<td>11 clichés en couleur, avant l'interdiction des extractions de sable en lit mineur (1994).</td>
+</tr>
+</tbody>
+</table>
+<p>La période actuelle est apportée directement par les photographies et le plan de l'IGN, lus en ligne (WMS de la Géoplateforme) : il n'y avait pas à les assembler.</p>
+<h2>Les étapes</h2>
+<p>Chaque mission passe par les mêmes cinq programmes, paramétrés par <code>fabrication/missions.json</code> :</p>
+<pre><code>python3 fabrication/e1_sources.py 1976   # clichés, scans, modèle de terrain, orthophoto de référence
+python3 fabrication/e2_liaisons.py 1976  # points de liaison entre clichés
+python3 fabrication/e3_calage.py 1976    # orientation des clichés et calage au sol
+python3 fabrication/e4_radio.py 1976     # vignettage et égalisation des clichés
+python3 fabrication/e5_tuiles.py 1976    # rendu en tuiles
+</code></pre>
+<ol>
+<li><strong>Sources.</strong> Le WFS donne l'emprise approximative de chaque cliché ; les scans sont téléchargés en TIFF (environ 5000 à 11 000 pixels de côté). Le modèle numérique de terrain (RGE ALTI, pas de 5 m) et une orthophoto de référence de la même époque (IGN 1950-1965 pour 1949, 1965-1980 pour 1976, 1980-1995 pour 1992) sont lus sur le WMS.</li>
+<li><strong>Liaisons.</strong> Sur des versions réduites des scans, l'algorithme SIFT trouve des points communs aux clichés qui se recouvrent ; un filtrage robuste (MAGSAC) écarte les faux appariements.</li>
+<li><strong>Calage.</strong> Un premier assemblage affine, guidé par les emprises du catalogue, donne une position approchée de chaque caméra. Une compensation par faisceaux (Levenberg-Marquardt) affine ensuite positions, orientations et altitude de vol. Pour accrocher le tout au sol, chaque cliché est redressé sur le relief et comparé, bloc par bloc, à l'orthophoto de référence, en trois passes de plus en plus fines (2 m, 1 m, puis pleine résolution) : des milliers de points d'appui.</li>
+<li><strong>Radiométrie.</strong> Le vignettage (le bord des clichés est plus sombre que le centre) est modélisé par sens de vol, puis un gain par cliché, et par canal pour la couleur, égalise les raccords.</li>
+<li><strong>Tuiles.</strong> Chaque pixel de la carte est pris dans le cliché où il est le plus près du centre, avec un fondu de 2 m aux raccords. Le résultat est écrit directement en pyramide de tuiles de 2048 pixels : JPEG pour les tuiles pleines, WebP avec transparence pour les bords.</li>
+</ol>
+<h2>Précision obtenue</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>1949</th>
+<th>1976</th>
+<th>1992</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clichés</td>
+<td>17</td>
+<td>18</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Pixel au sol des scans</td>
+<td>0,88 m (scans réduits de moitié)</td>
+<td>0,31 m</td>
+<td>0,74 m</td>
+</tr>
+<tr>
+<td>Hauteur de vol</td>
+<td>environ 2 960 m (calculée)</td>
+<td>environ 2 200 m (nominale)</td>
+<td>environ 3 800 m (nominale)</td>
+</tr>
+<tr>
+<td>Écart médian aux points d'appui</td>
+<td>1,2 m</td>
+<td>2,9 m</td>
+<td>2,7 m</td>
+</tr>
+</tbody>
+</table>
+<p>Les écarts sont mesurés contre des orthophotos de référence qui ont elles-mêmes une précision de quelques mètres. Superposées, les trois missions tombent juste à quelques mètres près sur les routes et les bâtiments.</p>
+<h2>Ce qui a raté avant de marcher</h2>
+<ul>
+<li><strong>Des scans tronqués.</strong> Trois fichiers (un par mission) étaient arrivés incomplets tout en dépassant 1 Mo. Chaque fichier est désormais relu après téléchargement, et retéléchargé s'il est illisible. Même chose pour les dalles de l'orthophoto de référence.</li>
+<li><strong>Les cadres de 1949.</strong> Les repères noirs de la marge trompaient la détection du cadre de chaque cliché. Pour cette mission, un cadre commun (médian) est imposé à tous les clichés.</li>
+<li><strong>Le bloc de 1992 tournait.</strong> Une première compensation sans points d'appui laissait l'ensemble dériver en rotation, si bien qu'aucun point d'appui n'était ensuite trouvé. Je l'ai supprimée : on part directement de l'assemblage affine, et pour 1992 un recalage global (recherche d'angle et d'échelle) est fait avant les passes fines.</li>
+<li><strong>La Loire dans le modèle de terrain.</strong> Le RGE ALTI donne des altitudes négatives sur le fleuve ; elles sont remplacées par 11 m.</li>
+<li><strong>L'eau surexposée en 1949.</strong> Sur les clichés de 1949, la Loire et ses grèves sont presque blanches, et des raccords restent visibles sur l'eau en 1976 : les reflets changent d'un cliché à l'autre et il n'y a aucun détail pour les égaliser. Je n'ai pas cherché à les masquer.</li>
+</ul>
+<h2>La visite et la voix</h2>
+<p>Les faits de la visite viennent de Wikipédia, de la presse économique et de textes officiels, listés dans <a href="sources.html">SOURCES.md</a>. J'ai vérifié chaque affirmation sur la source et, quand c'était possible, sur les photographies elles-mêmes ; quand un point restait douteux (le nom de l'exploitant de la carrière, par exemple), je l'ai laissé de côté.</p>
+<p>La voix off doit être fabriquée avec ElevenLabs, modèle <code>eleven_v3</code>, voix de Claire Estelle, par <code>fabrication/voix.py</code>. Ce n'est pas encore fait : la clé du compte n'a pas pu être transmise de façon sûre pendant la conversation. En attendant, la visionneuse lit la visite avec la synthèse vocale du navigateur.</p>
+</main></body></html>

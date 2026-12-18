@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champtocé-sur-Loire vue du ciel, 1949, 1976, 1992</title>
+<meta name="description" content="Trois missions aériennes de l'IGN (1949, 1976, 1992) assemblées et redressées, à comparer avec aujourd'hui, et une visite commentée en 10 étapes.">
+<style>
+/* Plan : la carte occupe tout l'écran ; un cartouche discret, façon marge de cliché IGN, en haut à gauche. */
+:root{
+  --fond:#14161a; --cartouche:#f3f1ea; --encre:#1d2126; --encre-douce:#5a6068;
+  --filet:#c9c5b8; --repere:#b3371f; --repere85:#1f5f8b;
+  --titre:"Barlow Condensed","Arial Narrow",sans-serif; --texte:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-family:var(--texte)}
+#carte{position:absolute;inset:0;background:var(--fond);outline:none}
+/* Leaflet : règles indispensables */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:var(--texte)}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.leaflet-tile{visibility:hidden;max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right;margin-right:12px}
+.leaflet-left .leaflet-control{margin-left:12px}
+.leaflet-bottom .leaflet-control{margin-bottom:12px}
+.leaflet-top .leaflet-control{margin-top:12px}
+.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.leaflet-bar{border-radius:3px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.leaflet-bar a{display:block;width:34px;height:34px;line-height:32px;text-align:center;text-decoration:none;font:600 22px/32px var(--texte);background:var(--cartouche);color:var(--encre);border-bottom:1px solid var(--filet)}
+.leaflet-bar a:last-child{border-bottom:none}
+.leaflet-bar a:hover,.leaflet-bar a:focus-visible{background:#fff;outline:2px solid var(--repere);outline-offset:-2px}
+.leaflet-bar a.leaflet-disabled{color:#a9a69c;cursor:default}
+.leaflet-control-scale-line{background:rgba(243,241,234,.88);color:var(--encre);border:1.5px solid var(--encre);border-top:none;padding:1px 6px 2px;font:500 12px var(--texte);font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
+/* Cartouche */
+#cartouche{position:absolute;z-index:1000;top:12px;left:12px;max-width:min(330px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:var(--cartouche);border-left:5px solid var(--repere);border-radius:2px;padding:12px 14px 12px 13px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#cartouche h1{margin:0;font:600 25px/1.05 var(--titre);letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+#cartouche p{margin:5px 0 0;font-size:13px;line-height:1.4;color:var(--encre-douce)}
+#marge{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font:500 12px/1.5 var(--texte);font-variant-numeric:tabular-nums;color:var(--encre);display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+#marge span:nth-child(odd){color:var(--encre-douce)}
+#comparer{display:none;margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
+#comparer label,#comparer .lbl{display:block;color:var(--encre-douce);margin-bottom:3px}
+#modes,#annees{display:flex;margin-bottom:8px}
+#annees{margin:9px 0 0}
+#modes button,#annees button{flex:1;padding:6px 4px;border:1px solid var(--filet);margin-left:-1px;background:#fff;color:var(--encre);font:500 12.5px/1.2 var(--texte);cursor:pointer}
+#modes button:first-child,#annees button:first-child{margin-left:0;border-radius:2px 0 0 2px}#modes button:last-child,#annees button:last-child{border-radius:0 2px 2px 0}
+#modes button[aria-pressed=true],#annees button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff;position:relative}
+#modes button:focus-visible,#annees button:focus-visible{outline:2px solid var(--repere);outline-offset:1px;position:relative}
+#comparer select,#comparer input{width:100%;box-sizing:border-box;font:inherit}
+#comparer select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
+#comparer input[type=range]{accent-color:var(--repere);margin:0}
+#comparer select:focus-visible,#comparer input:focus-visible,#plier:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
+#comparer div[hidden],#comparer label[hidden],#rideau[hidden]{display:none}
+#comparer label.case{display:flex;gap:7px;align-items:center;color:var(--encre);margin:0 0 2px;cursor:pointer}
+#comparer label.case input{width:auto;margin:0;accent-color:var(--repere)}
+#carte2{position:absolute;display:none;background:var(--fond);outline:none;box-sizing:border-box}
+body.dv #carte{right:50%} body.dv #carte2{display:block;left:50%;top:0;right:0;bottom:0;border-left:3px solid var(--cartouche)}
+body.dh #carte{bottom:50%} body.dh #carte2{display:block;left:0;top:50%;right:0;bottom:0;border-top:3px solid var(--cartouche)}
+.tag{display:none;position:absolute;z-index:900;padding:2px 8px;border-radius:2px;background:rgba(243,241,234,.92);color:var(--encre);font:600 12px/1.5 var(--titre);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+body.dv .tag,body.dh .tag{display:block}
+body.dv #tag1{right:calc(50% + 12px);top:12px} body.dv #tag2{right:12px;top:12px}
+body.dh #tag1{right:12px;top:12px} body.dh #tag2{right:12px;top:calc(50% + 15px)}
+.mire{pointer-events:none}
+.mire::before,.mire::after{content:"";position:absolute;background:var(--repere);box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.mire::before{left:10px;top:0;width:2px;height:22px}.mire::after{top:10px;left:0;height:2px;width:22px}
+#rideau{position:absolute;z-index:900;background:var(--cartouche);box-shadow:0 0 0 1px rgba(0,0,0,.55);touch-action:none;outline:none}
+#rideau::before{content:"";position:absolute;inset:-12px}
+#rideau.v{top:0;bottom:0;left:50%;width:4px;margin-left:-2px;cursor:ew-resize}
+#rideau.h{left:0;right:0;top:50%;height:4px;margin-top:-2px;cursor:ns-resize}
+#rideau .poignee{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--cartouche);border:2px solid var(--repere);box-sizing:border-box;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#rideau .poignee::before{content:"\2194";position:absolute;inset:0;display:grid;place-items:center;font:600 20px/1 var(--texte);color:var(--encre)}
+#rideau.h .poignee::before{content:"\2195"}
+#rideau:focus-visible .poignee{outline:3px solid var(--repere);outline-offset:2px}
+#rideau .etq{position:absolute;padding:2px 8px;border-radius:2px;background:rgba(243,241,234,.92);color:var(--encre);font:600 12px/1.5 var(--titre);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+#rideau.v .etq{bottom:52px}#rideau.v .avant{right:14px}#rideau.v .apres{left:14px}
+#rideau.h .etq{right:64px}#rideau.h .avant{bottom:12px}#rideau.h .apres{top:12px}
+#plier{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:600 16px/1 var(--texte);cursor:pointer}
+#plier:hover{background:#fff}
+#cartouche p[hidden]{display:none}
+#cartouche.plie p,#cartouche.plie #marge,#cartouche.plie #comparer,#cartouche.plie #annees,#cartouche.plie #bloc-montrer{display:none!important}
+#cartouche h1{padding-right:34px}
+/* Lieux qui ont changé : repères numérotés sur la carte, liste dans le cartouche, notice en bas d'écran */
+#lieux{margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
+#legende{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 0!important;font-size:12px!important}
+#legende i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--repere);margin-right:5px;vertical-align:-1px}
+#legende .p85 i{background:var(--repere85)}
+#liens{margin-top:9px!important;padding-top:8px;border-top:1px solid var(--filet);font-size:12px!important}
+#liens a{color:var(--repere)}
+#cartouche.plie #liens{display:none}
+#bloc-montrer{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font-size:13px}
+#lieux summary{cursor:pointer;font-weight:600;color:var(--encre)}
+#lieux summary:focus-visible,#lieux button:focus-visible,#notice button:focus-visible,.repere:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
+#bloc-montrer label{display:flex;gap:7px;align-items:center;cursor:pointer}
+#bloc-montrer input{margin:0;accent-color:var(--repere)}
+#liste{list-style:none;margin:4px 0 0;padding:0;max-height:min(30vh,260px);overflow:auto;counter-reset:lieu}
+#liste li{counter-increment:lieu}
+#liste button{display:flex;gap:8px;width:100%;padding:4px 2px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;border-radius:2px}
+#liste button::before{content:counter(lieu);flex:none;width:20px;height:20px;border-radius:50%;background:var(--repere);color:#fff;font:600 11px/20px var(--texte);text-align:center;font-variant-numeric:tabular-nums}
+#liste button.p85::before{background:var(--repere85)}
+#liste button:hover,#liste button[aria-current=true]{background:#fff}
+#cartouche.plie #lieux{display:none}
+.repere{box-sizing:border-box;border-radius:50%;background:var(--repere);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);font:600 12px/22px var(--texte);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto}
+.repere.actif{background:#fff;color:var(--repere);border-color:var(--repere)}
+.repere.r85{background:var(--repere85)}.repere.r85.actif{background:#fff;color:var(--repere85);border-color:var(--repere85)}
+#notice{position:absolute;z-index:1000;left:50%;bottom:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));box-sizing:border-box;background:var(--cartouche);border-top:5px solid var(--repere);border-radius:2px;padding:10px 14px 12px;box-shadow:0 2px 14px rgba(0,0,0,.55);font-size:13px;line-height:1.4}
+#notice[hidden]{display:none}
+#notice h2{margin:0 30px 6px 0;font:600 20px/1.1 var(--titre);letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+#notice h2 span{color:var(--repere);margin-right:6px;font-variant-numeric:tabular-nums}
+#notice dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+#notice dt{font:600 12px/1.6 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--encre-douce);white-space:nowrap}
+#notice dd{margin:0;color:var(--encre)}
+#notice .actions{display:flex;gap:6px;align-items:center;margin-top:10px}
+#notice button{border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:500 13px/1 var(--texte);padding:7px 10px;cursor:pointer}
+#notice button:hover{background:#fff}
+#voir{margin-right:auto;border-color:var(--repere)!important}
+#fermer{position:absolute;top:8px;right:8px;width:26px;height:26px;padding:0!important;font-size:16px!important}
+/* Visite guidée */
+.leaflet-overlay-pane svg{pointer-events:none}
+#comparer label.case+label.case{margin-top:3px}
+#visiter{display:none;width:100%;margin:9px 0 0;padding:9px 10px;border:0;border-radius:2px;background:var(--repere);color:#fff;font:600 14px/1.2 var(--texte);cursor:pointer;text-align:left}
+#visiter:hover{filter:brightness(1.1)}#visiter:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+body.cmp #visiter{display:block}
+#cartouche.plie #visiter{display:none}
+/* Visite commentée : le texte de l'étape, la phrase dite en surbrillance, un lecteur (lecture, curseur, temps) et des boutons ronds */
+#notice [hidden]{display:none!important}
+#notice h2 span:empty{display:none}
+#notice button:disabled{opacity:.35;cursor:default}
+#notice.visite{width:min(560px,calc(100% - 24px))}
+#n-etape{margin:0 30px 2px 0;font:600 12px/1.4 var(--titre);letter-spacing:.08em;text-transform:uppercase;color:var(--repere)}
+#notice.visite h2{font-size:21px}
+#n-texte{margin:0;font-size:15px;line-height:1.45;color:var(--encre);min-height:4.3em}
+#n-texte span{opacity:.5;transition:opacity .3s}#n-texte span.ici{opacity:1}
+body.docu .leaflet-photo-pane .leaflet-layer,body.docu .leaflet-overlay-pane{transition:opacity 3s ease-in-out}
+#n-lien{margin:6px 0 0;font-size:12px}
+#n-lien a{color:var(--repere)}
+#lecteur{display:flex;align-items:center;gap:8px;margin-top:10px}
+#curseur{flex:1;min-width:0;margin:0;accent-color:var(--repere);cursor:pointer}
+#temps{flex:none;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+#notice.visite .actions{flex-wrap:wrap}
+#bascule{margin-right:auto;border-color:var(--repere)!important}
+#jouer,#son,#vitesse,#notice.visite #prec,#notice.visite #suiv{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0!important;border-radius:50%!important;border:1px solid var(--filet);background:#fff!important;color:var(--encre);font-weight:600!important;transition:background .15s,transform .1s}
+#jouer svg,#son svg,#prec svg,#suiv svg{width:26px;height:26px;display:block}
+#jouer:hover,#son:hover,#vitesse:hover,#notice.visite #prec:hover{background:#ebe8de!important}
+#jouer:active,#son:active,#vitesse:active,#notice.visite #prec:active,#notice.visite #suiv:active{transform:scale(.94)}
+#jouer,#notice.visite #suiv{background:var(--repere)!important;border-color:var(--repere)!important;color:#fff!important}
+#jouer:hover,#notice.visite #suiv:hover{background:#8f2c18!important}
+#son[aria-pressed=true]{background:var(--encre)!important;border-color:var(--encre)!important;color:#fff!important}
+#vitesse{font-size:13px!important;font-variant-numeric:tabular-nums}
+#notice.visite #fermer{width:26px;height:26px}
+@media (max-width:640px){
+  /* téléphone : notice au plus court ; la phrase dite s'affiche au-dessus, comme un sous-titre de film */
+  #notice.visite{bottom:6px;width:calc(100% - 12px);padding:6px 9px 8px;border-top-width:3px}
+  #n-etape{font-size:10px;margin:0 28px 0 0}#notice.visite h2{font-size:15px;margin:0 28px 3px 0}
+  #n-texte{position:absolute;left:0;right:0;bottom:100%;margin:0 0 9px;padding:0 4px;min-height:0;text-align:center;font-size:15px;line-height:1.55;font-weight:500;color:#fff;pointer-events:none}
+  #n-texte span{display:none;opacity:1}
+  #n-texte span.ici{display:inline;background:rgba(10,12,15,.78);padding:2px 7px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #notice.visite #n-lien{display:none!important}
+  #lecteur{margin-top:5px;gap:6px}#jouer,#son,#vitesse,#notice.visite #prec,#notice.visite #suiv{width:44px;height:44px}#temps{font-size:11px}
+  #notice.visite .actions{margin-top:5px;gap:4px;flex-wrap:nowrap}#notice.visite button{font-size:12px;padding:6px 7px}
+  #notice.visite #fermer{top:4px;right:4px;width:24px;height:24px}
+}
+.leaflet-projo-pane{opacity:0;transition:opacity .7s}
+.etiq span{position:absolute;left:0;bottom:7px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:2px;background:rgba(243,241,234,.95);color:#1d2126;font:600 13px/1.5 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+#epoque{display:none;position:absolute;z-index:900;top:12px;left:12px;padding:5px 16px 7px;border-radius:2px;border-left:5px solid var(--repere);background:rgba(20,22,26,.82);color:#fff;font:600 34px/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;transition:background-color .9s}
+#epoque.auj{background:var(--repere);border-left-color:#fff}
+body.docu #cartouche{display:none}
+#figure{position:absolute;z-index:900;top:16px;right:16px;width:min(380px,44vw);margin:0;padding:6px;box-sizing:border-box;background:var(--cartouche);border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#figure[hidden]{display:none}
+#figure img{display:block;width:100%;height:auto}
+#figure figcaption{margin-top:5px;font-size:11px;line-height:1.35}
+#figure a{color:var(--encre)}
+body.docu #epoque{display:block}
+@media (max-width:600px){#epoque{font-size:24px}#figure{top:60px;right:12px;width:62vw}}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="carte" tabindex="0" aria-label="Photographies aériennes de Champtocé-sur-Loire en 1949"></div>
+<div id="carte2" tabindex="0" aria-label="Le même territoire, pour comparer"></div>
+<span id="epoque" aria-hidden="true"></span>
+<figure id="figure" hidden><img alt=""><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
+<span id="tag1" class="tag">1949</span><span id="tag2" class="tag">Aujourd'hui</span>
+<section id="cartouche">
+  <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
+  <h1 id="titre">Champtocé-sur-Loire, 13 juin 1949</h1>
+  <p id="chapo"></p>
+  <div id="annees" role="group" aria-label="Année des photographies affichées">
+    <button type="button" data-a="1949" aria-pressed="true">Juin 1949</button>
+    <button type="button" data-a="1976" aria-pressed="false">Mai 1976</button>
+    <button type="button" data-a="1992" aria-pressed="false">Été 1992</button>
+  </div>
+  <div id="marge">
+    <span>Mission</span><span id="m-mission"></span>
+    <span>Résolution</span><span id="m-res"></span>
+    <span>Lambert-93</span><span id="xy">déplacez le pointeur</span>
+    <span>WGS 84</span><span id="ll">&nbsp;</span>
+  </div>
+  <div id="comparer">
+    <label for="fond">Comparer avec</label>
+    <select id="fond">
+      <option value="">Rien : la photo seule</option>
+      <option value="a1949">Les photographies de 1949</option>
+      <option value="a1976">Les photographies de 1976</option>
+      <option value="a1992">Les photographies de 1992</option>
+      <option value="ORTHOIMAGERY.ORTHOPHOTOS">Aujourd'hui : photographies aériennes récentes</option>
+      <option value="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2">Aujourd'hui : plan IGN</option>
+    </select>
+    <span class="lbl" id="lbl-modes">Façon de comparer</span>
+    <div id="modes" role="group" aria-labelledby="lbl-modes">
+      <button type="button" data-m="v" aria-pressed="false" title="Séparation verticale : la photo ancienne à gauche, l'élément de comparaison à droite">Gauche / droite</button>
+      <button type="button" data-m="h" aria-pressed="false" title="Séparation horizontale : la photo ancienne en haut, l'élément de comparaison en bas">Haut / bas</button>
+      <button type="button" data-m="fondu" aria-pressed="false" title="La photo ancienne en transparence sur l'élément de comparaison">Transparence</button>
+    </div>
+    <div id="reglages" hidden>
+      <label id="bloc-double" class="case"><input type="checkbox" id="double"> Même territoire des deux côtés</label>
+      <div id="bloc-opacite" hidden>
+        <label for="opacite" id="lbl-opacite">Opacité des photos de 1949</label>
+        <input id="opacite" type="range" min="0" max="100" value="60">
+      </div>
+    </div>
+  </div>
+  <button id="visiter" type="button">▶ Visite commentée : 75 ans en 10 étapes</button>
+  <div id="bloc-montrer"><label><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label></div>
+  <details id="lieux" open>
+    <summary id="titre-lieux">Les lieux qui ont changé</summary>
+    <p id="legende"><span><i></i>jusqu'à aujourd'hui</span><span class="p85"><i></i>entre deux missions anciennes</span></p>
+    <ol id="liste"></ol>
+  </details>
+  <p id="liens">Photographies : IGN, <a href="https://remonterletemps.ign.fr/" target="_blank" rel="noopener">Remonter le temps</a>. Assemblage : Claude (Anthropic), à la demande de Matthieu. <a href="demarche.html" target="_blank" rel="noopener">Comment c'est fait</a> · <a href="sources.html" target="_blank" rel="noopener">Sources</a></p>
+</section>
+<div id="rideau" class="v" role="slider" tabindex="0" aria-label="Limite entre les deux images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+  <span class="poignee" aria-hidden="true"></span>
+  <span class="etq avant" id="etq1">1949</span><span class="etq apres" id="etq2">Aujourd'hui</span>
+</div>
+<aside id="notice" aria-live="polite" hidden>
+  <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
+  <p id="n-etape" hidden></p>
+  <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
+  <p id="n-texte" hidden></p>
+  <p id="n-lien" hidden><a target="_blank" rel="noopener"></a></p>
+  <dl id="n-dl"><dt id="n-dt1">1949</dt><dd id="n-avant"></dd><dt id="n-dt2">Aujourd'hui</dt><dd id="n-apres"></dd></dl>
+  <div id="lecteur" hidden><button id="jouer" type="button" title="Lecture" aria-label="Lecture"></button><input id="curseur" type="range" min="0" max="1000" value="0" aria-label="Position dans l'étape"><span id="temps">0:00</span></div>
+  <div class="actions">
+    <button id="voir" type="button">Comparer avec aujourd'hui</button>
+    <button id="bascule" type="button" hidden></button>
+    <button id="son" type="button" aria-pressed="false" title="Couper la voix" aria-label="Couper la voix" hidden></button>
+    <button id="vitesse" type="button" title="Vitesse de la voix" aria-label="Vitesse de la voix" hidden>1×</button>
+    <button id="prec" type="button" title="Lieu précédent" aria-label="Lieu précédent">←</button>
+    <button id="suiv" type="button" title="Lieu suivant" aria-label="Lieu suivant">→</button>
+  </div>
+</aside>
+<script src="leaflet.js"></script>
+<script src="tiles.js"></script>
+<script src="lieux.js"></script>
+<script src="visite.js"></script>
+<script src="audio/reperes.js"></script>
+<script>
+(function(){
+  // Grille des tuiles (fabrication/missions.json) : niveau NZ à RES mètres par pixel, tuiles de TS pixels, coin nord-ouest X0, Y1
+  var X0=406600, Y1=6709800, RES=0.25, NZ=3, TS=2048, R0=RES*Math.pow(2,NZ);
+  var crs=L.extend({},L.CRS.Simple,{code:'EPSG:2154',transformation:new L.Transformation(1/R0,-X0/R0,-1/R0,Y1/R0)});
+  var map=L.map('carte',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false,maxBoundsViscosity:0.6});
+  L.control.zoom({position:'bottomright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
+  L.control.scale({imperial:false,position:'bottomleft',maxWidth:160}).addTo(map);
+  var Couche=L.TileLayer.extend({
+    getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=this.options.idx[key];if(t===undefined)return '';return this.options.dir+key+(t?'.webp':'.jpg');},
+    createTile:function(c,done){var key=c.z+'/'+c.x+'/'+c.y;
+      var I=this.options.idx;if(I[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
+      var d=document.createElement('div');setTimeout(function(){done(null,d)},0);return d;}
+  });
+  map.createPane('photo').style.zIndex=250;
+  // Trois missions : celle du dessus (an) se compare à une autre ou aux fonds actuels
+  var TI=window.TILES||{};
+  var ANS={
+    '1949':{nom:'Juin 1949',nat:2,titre:"Champtocé-sur-Loire, 13 juin 1949",chapo:"Assemblage de 17 photographies aériennes de l'IGN, prises à près de 3000 mètres d'altitude et redressées sur le relief. Le pont de Montjean vient d'être reconstruit.",mission:"IGN 1949 F 1322-1522, 1/25 000",res:"50 cm par pixel"},
+    '1976':{nom:'Mai 1976',nat:3,titre:"Champtocé-sur-Loire, 14 mai 1976",chapo:"Assemblage de 18 photographies aériennes de l'IGN, au début de la grande sécheresse de 1976. C'est la plus détaillée des trois missions.",mission:"IGN 1976 FR 2793, 1/14 500",res:"25 cm par pixel"},
+    '1992':{nom:'Été 1992',nat:2,titre:"Champtocé-sur-Loire, été 1992",chapo:"Assemblage de 11 photographies aériennes en couleur de l'IGN, prises les 19 mai et 30 juillet 1992.",mission:"IGN 1992 FD 49, 1/25 000, couleur",res:"50 cm par pixel"}
+  };
+  var ORDRE=['1949','1976','1992'],an='1949';
+  function el(id){return document.getElementById(id);}
+  function autre(){var v=el('fond').value;return v.charAt(0)==='a'?v.slice(1):'';}
+  function nom(a){return ANS[a]?ANS[a].nom:"Aujourd'hui";}
+  function couche(a,o){return new Couche('',L.extend({idx:TI[a]||{},dir:'tiles/'+a+'/',tileSize:TS,minZoom:0,maxNativeZoom:ANS[a].nat,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false},o));}
+  var photo=couche(an,{pane:'photo'}).addTo(map);
+  photo.setZIndex(5);
+  var emprise=L.latLngBounds([6705800,406600],[6709800,410600]);
+  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.4));
+  // Lambert-93 vers longitude/latitude (formules IGN, ellipsoïde GRS80)
+  function versWgs(x,y){var n=0.7256077650532670,C=11754255.426096,xs=700000,ys=12655612.049876,e=0.0818191910428158;
+    var dx=x-xs,dy=y-ys,Rr=Math.sqrt(dx*dx+dy*dy),g=Math.atan(-dx/dy),lon=g/n+3*Math.PI/180,Li=-Math.log(Rr/C)/n;
+    var phi=2*Math.atan(Math.exp(Li))-Math.PI/2;
+    for(var i=0;i<8;i++){phi=2*Math.atan(Math.pow((1+e*Math.sin(phi))/(1-e*Math.sin(phi)),e/2)*Math.exp(Li))-Math.PI/2;}
+    return [lon*180/Math.PI,phi*180/Math.PI];}
+  var fr=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+  function lire(ev){var x=ev.latlng.lng,y=ev.latlng.lat,w=versWgs(x,y);
+    el('xy').textContent='X '+fr.format(x)+'  Y '+fr.format(y);
+    el('ll').textContent=w[1].toFixed(5).replace('.',',')+'° N  '+Math.abs(w[0]).toFixed(5).replace('.',',')+(w[0]<0?'° O':'° E');}
+  map.on('mousemove click',lire);
+  var bouton=el('plier'),carton=el('cartouche');
+  bouton.addEventListener('click',function(){var p=carton.classList.toggle('plie');bouton.textContent=p?'+':'–';bouton.setAttribute('aria-expanded',String(!p));bouton.title=p?'Déplier le cartouche':'Replier le cartouche';});
+  // Fonds actuels de l'IGN : proposés seulement si le navigateur peut les charger
+  var WMS='https://data.geopf.fr/wms-r/wms',fond=null,essai=new Image();
+  essai.onload=function(){document.body.classList.add('cmp');};
+  essai.onerror=function(){Array.prototype.forEach.call(el('fond').options,function(o){if(o.value&&o.value.charAt(0)!=='a')o.disabled=true;});};
+  el('comparer').style.display='block';
+  essai.src=WMS+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLES=&CRS=EPSG:2154&BBOX=408000,6708000,408100,6708100&WIDTH=16&HEIGHT=16&FORMAT=image/png';
+  var rideau=el('rideau'),volet=map.getPane('photo'),pos=0.5,mode='v';
+  var map2=null,etat='',verrou=false,mire=null;
+  function double(){return !!fond&&mode!=='fondu'&&el('double').checked;}
+  function suivre(src,dst){
+    src.on('move',function(){if(verrou||!double()||src._animatingZoom||dst._animatingZoom)return;
+      verrou=true;dst.setView(src.getCenter(),src.getZoom(),{animate:false});verrou=false;});
+    src.on('zoomanim',function(ev){if(!double()||(dst._animatingZoom&&dst._animateToZoom===ev.zoom))return;
+      dst.setView(ev.center,ev.zoom,{animate:true});});
+    src.on('zoomend',function(){if(verrou||!double()||dst._animatingZoom)return;
+      verrou=true;dst.setView(src.getCenter(),src.getZoom(),{animate:false});verrou=false;});
+    src.on('mousemove',function(ev){if(!double())return;
+      if(!mire)mire=L.marker(ev.latlng,{icon:L.divIcon({className:'mire',iconSize:[22,22]}),interactive:false,keyboard:false});
+      mire.setLatLng(ev.latlng);if(!dst.hasLayer(mire)){mire.remove();mire.addTo(dst);}});
+    src.on('mouseout',function(){if(mire)mire.remove();});
+  }
+  function disposer(){
+    var d=double(),cle=d?mode:'';
+    if(d&&!map2){
+      map2=L.map('carte2',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false});
+      map2.setView(map.getCenter(),map.getZoom(),{animate:false});map2.on('mousemove click',lire);suivre(map,map2);suivre(map2,map);}
+    if(fond){var cible=d?map2:map;if(!cible.hasLayer(fond)){fond.remove();fond.addTo(cible);}}
+    if(cle===etat)return;
+    etat=cle;var c=map.getCenter(),z=map.getZoom();
+    document.body.classList.toggle('dv',cle==='v');document.body.classList.toggle('dh',cle==='h');
+    if(mire)mire.remove();
+    verrou=true;map.invalidateSize({pan:false});map.setView(c,z,{animate:false});
+    if(map2){map2.invalidateSize({pan:false});map2.setView(c,z,{animate:false});}
+    verrou=false;
+  }
+  function appliquer(){
+    disposer();
+    var actif=!!fond&&mode!=='fondu'&&!double(),t=map.getSize(),o=map.containerPointToLayerPoint([0,0]);
+    Array.prototype.forEach.call(el('modes').children,function(b){b.setAttribute('aria-pressed',String(!!fond&&b.getAttribute('data-m')===mode));});
+    rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu'; el('bloc-double').hidden=mode==='fondu';
+    photo.setOpacity(fond&&mode==='fondu'?el('opacite').value/100:1);
+    var v=el('fond').value,nb=!fond?'':autre()?autre():v.indexOf('PLAN')>=0?'Plan actuel':"Aujourd'hui";
+    el('etq1').textContent=el('tag1').textContent=an;el('etq2').textContent=el('tag2').textContent=nb;el('lbl-opacite').textContent='Opacité des photos de '+an;
+    if(!actif){volet.style.clipPath='';return;}
+    var x1=o.x+(mode==='v'?t.x*pos:t.x),y1=o.y+(mode==='h'?t.y*pos:t.y);
+    volet.style.clipPath='polygon('+o.x+'px '+o.y+'px,'+x1+'px '+o.y+'px,'+x1+'px '+y1+'px,'+o.x+'px '+y1+'px)';
+    rideau.className=mode; rideau.style.left=mode==='v'?(pos*100)+'%':''; rideau.style.top=mode==='h'?(pos*100)+'%':'';
+    rideau.setAttribute('aria-valuenow',Math.round(pos*100)); rideau.setAttribute('aria-orientation',mode==='v'?'horizontal':'vertical');
+  }
+  function placer(p){pos=Math.min(0.98,Math.max(0.02,p));appliquer();}
+  map.on('move zoom zoomend resize viewreset',appliquer);
+  rideau.addEventListener('pointerdown',function(ev){rideau.setPointerCapture(ev.pointerId);ev.preventDefault();rideau.focus();});
+  rideau.addEventListener('pointermove',function(ev){if(!rideau.hasPointerCapture(ev.pointerId))return;
+    var r=el('carte').getBoundingClientRect();placer(mode==='v'?(ev.clientX-r.left)/r.width:(ev.clientY-r.top)/r.height);});
+  rideau.addEventListener('keydown',function(ev){var d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[ev.key];if(d){placer(pos+d*0.02);ev.preventDefault();}});
+  el('fond').addEventListener('change',function(){
+    if(fond){fond.remove();fond=null;}
+    var a=autre();
+    if(a){fond=couche(a,{zIndex:1}).addTo(map);}
+    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1,updateWhenIdle:false}).addTo(map);}
+    appliquer();
+  });
+  function options(){Array.prototype.forEach.call(el('fond').options,function(o){if(o.value.charAt(0)==='a'){o.hidden=o.disabled=o.value==='a'+an;}});}
+  function annee(a){ // change la mission affichée au-dessus ; si on la comparait déjà, les deux missions échangent leurs places
+    if(a===an||!ANS[a])return;
+    var ancien=an,f=el('fond');an=a;photo.remove();photo=couche(an,{pane:'photo'}).addTo(map);photo.setZIndex(5);
+    el('titre').textContent=ANS[a].titre;el('chapo').textContent=ANS[a].chapo;el('m-mission').textContent=ANS[a].mission;el('m-res').textContent=ANS[a].res;
+    el('carte').setAttribute('aria-label','Photographies aériennes de Champtocé-sur-Loire en '+a);
+    Array.prototype.forEach.call(el('annees').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-a')===a));});
+    options();
+    if(f.value==='a'+a){f.value='a'+ancien;f.dispatchEvent(new Event('change'));}else appliquer();
+    libelle();
+  }
+  Array.prototype.forEach.call(el('annees').children,function(b){b.addEventListener('click',function(){if(etape>=0)quitter(true);annee(b.getAttribute('data-a'));});});
+  // Boutons de mode : sans fond choisi, un clic affiche d'office les photographies récentes
+  Array.prototype.forEach.call(el('modes').children,function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-m');
+    if(fond)appliquer();else{var f=el('fond');f.value=document.body.classList.contains('cmp')?'ORTHOIMAGERY.ORTHOPHOTOS':'a'+(an==='1992'?'1949':'1992');f.dispatchEvent(new Event('change'));}});});
+  el('opacite').addEventListener('input',appliquer);
+  el('double').addEventListener('change',appliquer);
+  el('titre').textContent=ANS[an].titre;el('chapo').textContent=ANS[an].chapo;el('m-mission').textContent=ANS[an].mission;el('m-res').textContent=ANS[an].res;options();
+  // Lieux qui ont changé (lieux.js) : a = mission de départ, b = image de comparaison (une autre mission ou 'auj')
+  var LIEUX=window.LIEUX||[];
+  function cmpVal(b){return ANS[b]?'a'+b:'ORTHOIMAGERY.ORTHOPHOTOS';}
+  var reperes=L.layerGroup().addTo(map),marques=[],boutons=[],courant=-1;
+  function etroit(){return window.innerWidth<700;}
+  if(etroit())el('lieux').open=false;
+  function choisir(v){var f=el('fond');if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}}
+  function ouvrir(i,direct){
+    if(etape>=0)quitter(true);
+    var l=LIEUX[i];fermer(true);courant=i;
+    annee(l.a);el('n-dt1').textContent=nom(l.a);el('n-dt2').textContent=nom(l.b);
+    if(fond)choisir(cmpVal(l.b)); // la comparaison en cours suit le lieu
+    libelle();
+    if(etroit()&&!carton.classList.contains('plie'))bouton.click();
+    el('n-num').textContent=(i+1)+'.';el('n-titre').textContent=l.t;el('n-avant').textContent=l.av;el('n-apres').textContent=l.ap;
+    el('notice').hidden=false;var e=marques[i].getElement();if(e)L.DomUtil.addClass(e,'actif');
+    boutons[i].setAttribute('aria-current','true');boutons[i].scrollIntoView({block:'nearest'});
+    map.setView([l.y,l.x],l.z,{animate:!direct});
+    try{history.replaceState(null,'','#lieu-'+(i+1));}catch(e){}
+  }
+  function fermer(garder){
+    if(courant>=0){var e=marques[courant].getElement();if(e)L.DomUtil.removeClass(e,'actif');boutons[courant].removeAttribute('aria-current');}
+    courant=-1;el('notice').hidden=true;
+    if(!garder){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  }
+  LIEUX.forEach(function(l,i){
+    var anc=l.b!=='auj';
+    var m=L.marker([l.y,l.x],{icon:L.divIcon({className:anc?'repere r85':'repere',html:String(i+1),iconSize:[26,26]}),title:l.t,alt:'Lieu '+(i+1)+' : '+l.t}).addTo(reperes);
+    m.on('click',function(){ouvrir(i);});marques.push(m);
+    var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=l.t;
+    b.addEventListener('click',function(){ouvrir(i);});if(anc)b.className='p85';li.appendChild(b);el('liste').appendChild(li);boutons.push(b);
+  });
+  var NL=LIEUX.length;
+  el('titre-lieux').textContent=NL+' lieux qui ont changé';
+  el('fermer').addEventListener('click',function(){if(etape>=0)quitter();else fermer();});
+  el('prec').addEventListener('click',function(){if(etape>=0){joue=true;boutons2();aller(etape-1);}else ouvrir((courant+NL-1)%NL);});
+  el('suiv').addEventListener('click',function(){if(etape>=0){if(etape===VISITE.length-1){quitter();return;}joue=true;boutons2();aller(etape+1);}else ouvrir((courant+1)%NL);});
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'){if(etape>=0)quitter();else if(courant>=0)fermer();return;}
+    var t=ev.target.tagName;if(etape<0||t==='INPUT'||t==='SELECT'||ev.target===rideau)return;
+    if(ev.key===' '&&t!=='BUTTON'){ev.preventDefault();jouer(!joue);}
+    else if(ev.key==='ArrowRight')el('suiv').click();else if(ev.key==='ArrowLeft'&&etape>0)el('prec').click();});
+  // Visite commentée, à la manière d'un documentaire. Les étapes sont dans visite.js : une vue de départ (x, y, z, sinon vue d'ensemble),
+  // la mission de départ (a), l'image de comparaison (f : une autre mission, sinon aujourd'hui) et une suite de phrases (seq).
+  // Chaque phrase porte son texte (s ; v = le même tel qu'il doit être dit) et, au besoin : im (0 l'image de départ, 1 l'image de
+  // comparaison, valable jusqu'au prochain im), bat (nombre de battements avant/après), zone (lieux mis en lumière : c = ellipse x, y, rx, ry
+  // avec un nom n) et vue (x, y, z ou cadre x1, y1, x2, y2 : la caméra s'y rend pendant la phrase).
+  // La voix vient de audio/visite-01.mp3 … et les débuts de phrase de audio/reperes.js (fabrication/voix.py) ; sans ces fichiers,
+  // la synthèse vocale du navigateur prend le relais, ou à défaut l'étape dure le temps de la lecture.
+  var VISITE=window.VISITE||[],TRACES=window.TRACES||{},REPERES=window.REPERES||[];
+  var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier=false,voix='',dit=null,ditFini=false;
+  var T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
+  var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+  map.createPane('projo').style.zIndex=450;map.getPane('projo').style.pointerEvents='none';
+  var projo=L.layerGroup().addTo(map);
+  var rprojo=L.svg({pane:'projo',padding:2}); // large marge : le masque ne doit pas être rogné pendant un travelling
+  function dire(s){return s.v||s.s;}
+  function estime(e){var n=0;e.seq.forEach(function(s){n+=dire(s).length+1;});return Math.max(6,n/15);}
+  function minuter(i){ // début de chaque phrase en secondes : mesuré sur l'enregistrement, sinon réparti au prorata des longueurs
+    var e=VISITE[i],r=REPERES[i];
+    if(voix==='f'&&r&&r.t&&r.t.length===e.seq.length){deb=r.t.slice();return;}
+    var n=0,tot=0;e.seq.forEach(function(s){tot+=dire(s).length+1;});
+    deb=e.seq.map(function(s){var t=n/tot*D;n+=dire(s).length+1;return t;});
+  }
+  function regler(cmp,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là ; la photo ancienne repart opaque
+    annee(a||'1949');
+    var f=el('fond'),v=cmp?cmpVal(f0):'';
+    el('double').checked=false;mode='fondu';el('opacite').value=100;
+    if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
+  }
+  function epoque(e,apres){var n=el('epoque'),t=nomImage(e,apres);n.textContent=t;n.classList.toggle('auj',t==="Aujourd'hui");
+    el('bascule').textContent='Voir '+nomImage(e,!apres).toLowerCase();}
+  function fondVu(im,d){ // l'image d'après ne se montre que quand on la regarde : hors de l'emprise de la photo ancienne, on ne mélange pas les époques
+    var c=fond&&fond.getContainer();if(!c)return;
+    c.style.transition=d?'opacity '+(d*.4)+'s ease-in-out '+(im?0:d*.6)+'s':'none';fond.setOpacity(im?1:0);}
+  function fondre(im,vite){ // le fondu est une transition CSS : la photo ancienne s'efface ou revient
+    var d=vite?'1.3s':'',ov=map.getPane('overlayPane'),c=photo.getContainer();img=im;chg=horl;
+    if(c)c.style.transitionDuration=d;ov.style.transitionDuration=d;
+    el('opacite').value=im?0:100;photo.setOpacity(im?0:1);ov.style.opacity=im?1:0;epoque(VISITE[etape],im);fondVu(im,vite?1.3:3);
+  }
+  function imageA(tv){ // image voulue à l'instant tv ; un battement alterne avant et après toutes les BAT secondes et finit sur l'après
+    var q=VISITE[etape].seq,k=seg;while(k>=0&&q[k].im===undefined)k--;
+    if(k<0)return {im:0};
+    if(!q[k].bat||calme)return {im:q[k].im};
+    var p=k-1;while(p>=0&&q[p].im===undefined)p--;
+    var prec=p<0?0:q[p].bat?1:q[p].im,n=prec?2*q[k].bat:2*q[k].bat-1,ph=Math.floor((tv-deb[k])/BAT);
+    return {im:ph>=n?1:(ph%2===0)===!prec?1:0,bat:true};
+  }
+  function ellipse(c){var p=[],k,a;for(k=0;k<48;k++){a=k/24*Math.PI;p.push([c[1]+(c[3]||c[2])*Math.sin(a),c[0]+c[2]*Math.cos(a)]);}return p;}
+  var vol=false,zvu=0;
+  function eclairer(zs){ // met des lieux en lumière : la carte s'assombrit autour des ellipses, les routes sont surlignées
+    var pane=map.getPane('projo');
+    if(!zs||!zs.length){zvu=0;pane.style.opacity=0;return;}
+    var cle=JSON.stringify(zs);zvu=1;pane.style.opacity=vol?0:1;if(cle===zcle)return;
+    zcle=cle;projo.clearLayers();
+    var trous=zs.filter(function(z){return z.c;}).map(function(z){return ellipse(z.c);});
+    var ims=zs.filter(function(z){return z.i;});
+    if(trous.length||ims.length){var b=emprise.pad(4);
+      L.polygon([[b.getSouthWest(),b.getNorthWest(),b.getNorthEast(),b.getSouthEast()]].concat(trous),{pane:'projo',renderer:rprojo,interactive:false,stroke:false,fillColor:'#000',fillOpacity:.5}).addTo(projo);
+      trous.forEach(function(t){L.polygon(t,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#fff',weight:2,opacity:.95}).addTo(projo);});}
+    zs.forEach(function(z){
+      if(z.l&&TRACES[z.l]){var pts=TRACES[z.l].map(function(p){return [p[1],p[0]];});
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#fff',weight:10,opacity:.5,lineJoin:'round'}).addTo(projo);
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:4,opacity:1,lineJoin:'round'}).addTo(projo);}
+      if(z.i)L.imageOverlay(z.i,[[z.b[1],z.b[0]],[z.b[3],z.b[2]]],{pane:'projo',interactive:false}).addTo(projo); // un plan calé sur la carte
+      if(z.n&&(z.c||z.i||z.p)){var m=L.marker(z.c?[z.c[1]+(z.c[3]||z.c[2]),z.c[0]]:z.p?[z.p[1],z.p[0]]:[z.b[3],(z.b[0]+z.b[2])/2],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
+        m.getElement().firstChild.textContent=z.n;}
+    });
+  }
+  function etroit(){return map.getSize().x<700;}
+  function marges(){return etroit()?{paddingTopLeft:[14,58],paddingBottomRight:[14,el('notice').offsetHeight+22]}:{};}
+  function cadre(v){ // petit écran : on recule d'un cran et on remonte le sujet au-dessus du panneau
+    if(!etroit()||v.length===4)return v;
+    var z=v[2]-1,p=map.project([v[1],v[0]],z);p.y+=(el('notice').offsetHeight-40)/2;var c=map.unproject(p,z);return [c.lng,c.lat,z];}
+  function boite(zs){ // emprise des lieux mis en lumière, pour les cadrer d'office sur petit écran
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    (zs||[]).forEach(function(z){var b=z.c?[z.c[0]-z.c[2],z.c[1]-(z.c[3]||z.c[2]),z.c[0]+z.c[2],z.c[1]+(z.c[3]||z.c[2])]:z.i?z.b:z.p?[z.p[0]-70,z.p[1]-90,z.p[0]+70,z.p[1]+50]:null;
+      if(b){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3]);}});
+    if(x1<x0)return null;var m=Math.max(x1-x0,y1-y0)*.18;return [x0-m,y0-m,x1+m,y1+m];}
+  function camera(v,dur,vite){v=cadre(v); // un changement d'échelle se fait en vol ; à échelle égale, c'est un travelling qui dure le temps de la phrase
+    var b=v.length===4&&[[v[1],v[0]],[v[3],v[2]]];
+    if(calme){if(b)map.fitBounds(b,L.extend({animate:false},marges()));else map.setView([v[1],v[0]],v[2],{animate:false});return;}
+    if(b||Math.abs(map.getZoom()-v[2])>.05){ // pendant un vol, la mise en lumière attend : son masque est dessiné pour la vue d'arrivée
+      vol=true;map.getPane('projo').style.opacity=0;
+      map.once('moveend',function(){vol=false;map.getPane('projo').style.opacity=zvu;});}
+    var dv=Math.max(1.1,Math.min(dur*.45,3)); // le vol laisse à la phrase le temps de montrer son lieu
+    if(b)map.flyToBounds(b,L.extend({duration:vite?Math.min(dv,1.8):dv},marges()));
+    else if(Math.abs(map.getZoom()-v[2])>.05)map.flyTo([v[1],v[0]],v[2],{duration:dv});
+    else if(vite)map.panTo([v[1],v[0]],{animate:true,duration:Math.max(.8,Math.min(dur*.35,1.6))}); // un lieu à montrer : on y va sans traîner
+    else map.panTo([v[1],v[0]],{animate:true,duration:Math.max(1,dur),easeLinearity:1});
+  }
+  function soustitre(){ // avec la voix, une phrase à la fois ; sans elle, tout le texte de l'étape
+    var q=VISITE[etape].seq,n=el('n-texte'),ici=Math.max(0,seg);
+    if(n.dataset.e!==String(etape)){n.dataset.e=etape;n.textContent='';q.forEach(function(s){var sp=document.createElement('span');sp.textContent=s.s+' ';n.appendChild(sp);});}
+    Array.prototype.forEach.call(n.children,function(sp,k){sp.classList.toggle('ici',k===ici);});
+    var ls=(son?[q[ici]]:q).filter(function(s){return s.lien;}),pl=el('n-lien');pl.hidden=!ls.length;
+    if(ls.length){pl.firstChild.textContent=ls[0].lien.t;pl.firstChild.href=ls[0].lien.u;}
+    var fs=(son?[q[ici]]:[]).filter(function(s){return s.fig;}),fg=el('figure');fg.hidden=!fs.length; // une illustration, le temps d'une phrase
+    if(fs.length){var f=fs[0].fig,im=fg.firstChild,a=fg.lastChild.firstChild;if(im.getAttribute('src')!==f.src)im.src=f.src;a.textContent=f.leg;a.href=f.u;}
+  }
+  function entrer(j){var s=VISITE[etape].seq[j];seg=j;manuel=false;soustitre();
+    var bz=etroit()&&boite(s.zone),du=((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit;
+    if(bz)camera(bz,du,true);
+    else if(s.vue)camera(s.vue,du,!!(s.zone&&s.zone.some(function(z){return z.c||z.i;})));
+    eclairer(s.zone);}
+  function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
+  function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien
+    var e=VISITE[i];voix='';j0=j0||0;
+    if(son&&!sansFichier){
+      voix='f';if(!audio)audio=new Audio();
+      audio.onerror=function(){sansFichier=true;if(etape===i&&joue)parler(i);};
+      audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';audio.defaultPlaybackRate=audio.playbackRate=vit;
+      var pr=audio.play();if(pr&&pr.catch)pr.catch(function(x){if(x&&x.name==='NotAllowedError'&&etape===i)jouer(false);});
+      D=(REPERES[i]&&REPERES[i].d)||estime(e);minuter(i);T=0;return;
+    }
+    D=estime(e);
+    var fr=synth?synth.getVoices().filter(function(w){return /^fr/i.test(w.lang);}):[];
+    if(son&&synth&&!(synth.getVoices().length&&!fr.length))voix='s'; // pas de voix française sur cet appareil : mieux vaut le silence
+    minuter(i);T=T0=deb[j0];
+    if(voix!=='s')return;
+    ditFini=false;
+    var u=new SpeechSynthesisUtterance(e.seq.slice(j0).map(dire).join(' '));
+    u.lang='fr-FR';u.rate=.95*vit;if(fr.length)u.voice=fr.filter(function(w){return /^fr.FR/i.test(w.lang);})[0]||fr[0];
+    u.onend=u.onerror=function(){if(dit!==u)return;if(T-T0<(D-T0)*.4)voix='';else ditFini=true;}; // une voix qui s'arrête aussitôt n'a rien dit : l'étape garde sa durée de lecture
+    synth.cancel();dit=u;synth.speak(u);
+  }
+  function rendu(dt){ // met l'écran dans l'état voulu à l'instant T ; l'horloge est celle du fichier son quand il y en a un, sinon la nôtre
+    if(voix==='f'){if(isFinite(audio.duration)&&audio.duration>0&&Math.abs(audio.duration-D)>.02){D=audio.duration;minuter(etape);}T=audio.currentTime;}else T+=dt*vit;
+    var fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D,t=Math.min(T,D),j=0;
+    if(fin)repos+=dt*vit;horl+=dt;
+    while(j+1<deb.length&&deb[j+1]<=t)j++;
+    if(j!==seg)entrer(j);
+    var x=imageA(t+repos);if(!manuel&&x.im!==img)fondre(x.im,x.bat);
+    if(!glisse){el('curseur').value=Math.round(1000*t/D);el('temps').textContent=mmss(t)+' / '+mmss(D);}
+    if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*t/D;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
+    return fin;
+  }
+  function pas(t){
+    if(etape<0||!joue)return;
+    var dt=Math.min(.25,(t-der)/1000);der=t;
+    if(rendu(dt)&&repos>1.8&&horl-chg>3.2){ // la voix a fini et l'image est posée : un temps de silence, puis l'étape suivante
+      if(etape<VISITE.length-1){aller(etape+1);return;}
+      joue=false;boutons2();return;}
+    anim=requestAnimationFrame(pas);
+  }
+  function ico(d,trait){return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" '+(trait?'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"')+'>'+d+'</svg>';}
+  var ICO={lire:ico('<path d="M7 4.5v15l12.5-7.5z"/>'),pause:ico('<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>'),
+    son:ico('<path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z" fill="currentColor" stroke="none"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>',1),
+    muet:ico('<path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',1),
+    prec:ico('<path d="M14.5 5.5L8 12l6.5 6.5"/>',1),suiv:ico('<path d="M9.5 5.5L16 12l-6.5 6.5"/>',1)};
+  function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+  function nomImage(e,apres){return nom(!apres?(e.a||'1949'):e.f);}
+  var manuel=false,glisse=false;
+  function boutons2(){var j=el('jouer'),ip=joue?'pause':'lire',t=joue?'Mettre en pause':'Lecture';
+    if(j.dataset.i!==ip){j.dataset.i=ip;j.innerHTML=ICO[ip];}j.title=t;j.setAttribute('aria-label',t);
+    var sn=el('son'),ts=son?'Couper la voix':'Rétablir la voix';sn.innerHTML=son?ICO.son:ICO.muet;sn.setAttribute('aria-pressed',String(!son));sn.title=ts;sn.setAttribute('aria-label',ts);
+    el('vitesse').textContent=String(vit).replace('.',',')+'×';}
+  function jouer(oui){
+    if(etape<0||oui===joue)return;joue=oui;boutons2();cancelAnimationFrame(anim);
+    if(!joue){map.stop();if(voix==='f')audio.pause();else{dit=null;if(synth)synth.cancel();}return;}
+    var fini=voix==='f'?audio.ended:T>=D;
+    if(fini||T===0){aller(etape);return;}
+    if(voix==='f'){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else if(son){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}
+    seg=-1;der=performance.now();anim=requestAnimationFrame(pas);
+  }
+  function sauter(r){ // clic sur la barre d'avancement : on reprend l'étape à cet endroit
+    if(etape<0)return;var t=Math.max(0,Math.min(.995,r))*D,j=0;repos=0;
+    if(voix==='f'){try{audio.currentTime=t;}catch(x){}T=t;if(joue&&(audio.paused||audio.ended)){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}}
+    else if(voix==='s'&&joue){while(j+1<deb.length&&deb[j+1]<=t)j++;parler(etape,j);}
+    else T=t;
+    seg=-1;if(!joue)rendu(0);
+  }
+  var att=0;
+  function attendre(i){ // la voix ne part qu'une fois la carte arrivée et ses images chargées, avec un délai de garde
+    var k=++att,t0=performance.now(),bon=0,b=el('lecteur');
+    (function voir(){
+      if(k!==att)return;
+      if(etape!==i||!joue){b.classList.remove('charge');return;}
+      var dt=performance.now()-t0,ok=!(vol&&dt<3500);
+      map.eachLayer(function(l){if(l.isLoading&&l.isLoading())ok=false;});
+      bon=ok?bon+1:0;
+      if(dt>700){b.classList.toggle('charge',bon<2);if(bon<2)el('temps').textContent='Chargement…';}
+      if((bon>=2&&dt>300)||dt>12000){b.classList.remove('charge');parler(i);der=performance.now();anim=requestAnimationFrame(pas);return;}
+      setTimeout(voir,150);
+    })();
+  }
+  function aller(i){
+    if(i<0||i>=VISITE.length)return;
+    var e=VISITE[i],cmp=e.seq.some(function(s){return s.im!==undefined;}),ov=map.getPane('overlayPane');
+    etape=i;cancelAnimationFrame(anim);map.stop();taire();voix='';
+    el('n-etape').textContent='Étape '+(i+1)+' sur '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;
+    el('prec').disabled=i===0;el('suiv').disabled=false;el('prec').innerHTML=ICO.prec;el('prec').title='Étape précédente';
+    if(i===VISITE.length-1){el('suiv').textContent='Fin';el('suiv').title='Terminer la visite';}else{el('suiv').innerHTML=ICO.suiv;el('suiv').title='Étape suivante';}
+    el('prec').setAttribute('aria-label',el('prec').title);el('suiv').setAttribute('aria-label',el('suiv').title);
+    el('bascule').hidden=!cmp;manuel=false;
+    regler(cmp,e.a,e.f);img=0;fondVu(0,0);ov.style.transitionDuration='';ov.style.opacity=cmp?0:'';epoque(e,0);
+    T=0;repos=0;seg=-1;chg=horl;D=estime(e);minuter(i);ech0=ech;ech1=ech>1.03?1:1.06;el('curseur').value=0;el('temps').textContent='0:00 / '+mmss((REPERES[i]&&REPERES[i].d)||D);
+    eclairer(null);soustitre();
+    var but=e.x?null:emprise;
+    var v0=but?null:cadre([e.x,e.y,e.z]);
+    if(calme){if(but)map.fitBounds(but,L.extend({animate:false},marges()));else map.setView([v0[1],v0[0]],v0[2],{animate:false});}
+    else{vol=true;map.once('moveend',function(){vol=false;});if(but)map.flyToBounds(but,L.extend({duration:2},marges()));else map.flyTo([v0[1],v0[0]],v0[2],{duration:2.4});}
+    try{history.replaceState(null,'','#visite');}catch(x){}
+    boutons2();
+    att++;el('lecteur').classList.remove('charge');
+    if(joue)attendre(i);
+  }
+  var COMMANDES=['n-etape','n-texte','lecteur','son','vitesse'];
+  function visiter(lecture){ // lecture : lancée par un clic, la voix peut partir ; par le lien #visite, on attend que le visiteur appuie sur Lecture
+    if(!VISITE.length)return;
+    fermer(true);avant={an:an,fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
+    if(!avant.plie)bouton.click();reperes_carte(false);document.body.classList.add('docu');
+    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;COMMANDES.forEach(function(c){el(c).hidden=false;});
+    joue=!!lecture;aller(0);
+  }
+  function reperes_carte(oui){if(oui)reperes.addTo(map);else reperes.remove();}
+  function quitter(silence){
+    if(etape<0)return;etape=-1;joue=false;att++;el('lecteur').classList.remove('charge');el('bascule').hidden=true;el('n-texte').dataset.e='';el('n-lien').hidden=true;el('figure').hidden=true;if(fond&&fond.getContainer()){fond.getContainer().style.transition='';fond.setOpacity(1);}cancelAnimationFrame(anim);map.stop();taire();
+    var ov=map.getPane('overlayPane'),c=photo.getContainer();document.body.classList.remove('docu');ov.style.opacity=ov.style.transitionDuration='';if(c)c.style.transitionDuration='';
+    map.getPane('mapPane').style.scale='';ech=1;map.getPane('projo').style.opacity=0;projo.clearLayers();zcle='';
+    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;COMMANDES.forEach(function(c){el(c).hidden=true;});
+    el('prec').disabled=el('suiv').disabled=false;el('prec').textContent='←';el('suiv').textContent='→';
+    el('prec').title=el('prec').ariaLabel='Lieu précédent';el('suiv').title=el('suiv').ariaLabel='Lieu suivant';
+    if(avant){annee(avant.an);mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
+      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes_carte(true);
+      var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
+    if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
+  }
+  el('jouer').addEventListener('click',function(){jouer(!joue);});
+  el('son').addEventListener('click',function(){son=!son;boutons2();if(etape<0)return;soustitre();
+    if(!son){taire();voix='';}else if(joue){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}});
+  el('vitesse').addEventListener('click',function(){vit=VITS[(VITS.indexOf(vit)+1)%VITS.length];boutons2();
+    if(audio)audio.defaultPlaybackRate=audio.playbackRate=vit;if(joue&&voix==='s')parler(etape,Math.max(0,seg));});
+  var cur=el('curseur');
+  cur.addEventListener('pointerdown',function(){glisse=true;});
+  cur.addEventListener('input',function(){glisse=true;el('temps').textContent=mmss(this.value/1000*D)+' / '+mmss(D);});
+  cur.addEventListener('change',function(){glisse=false;sauter(this.value/1000);});
+  el('bascule').addEventListener('click',function(){if(etape<0)return;manuel=true;fondre(1-img,true);});
+  el('visiter').addEventListener('click',function(){visiter(true);});
+  el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
+  function cible(){return courant>=0?LIEUX[courant].b:'auj';}
+  function libelle(){var b=cible();el('voir').style.display=(ANS[b]||document.body.classList.contains('cmp'))?'':'none';el('voir').textContent=fond?'Revenir à '+an+' seul':ANS[b]?'Comparer avec '+b:'Comparer avec aujourd\'hui';}
+  el('voir').addEventListener('click',function(){choisir(fond?'':cmpVal(cible()));});
+  el('fond').addEventListener('change',libelle);
+  var h=/^#lieu-(\d+)$/.exec(location.hash);
+  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter(false);
+})();
+</script>
+</body>
+</html>
