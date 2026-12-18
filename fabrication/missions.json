@@ -1,0 +1,22 @@
+{
+  "zone": {"x0": 406600.0, "y0": 6705800.0, "x1": 410600.0, "y1": 6709800.0},
+  "dem": {"x0": 403000.0, "y0": 6702000.0, "x1": 414000.0, "y1": 6713500.0, "res": 5.0},
+  "grille": {"res": 0.25, "ts": 2048, "nz": 3},
+  "missions": {
+    "1949": {
+      "ds": "1322-0011", "titre": "Juin 1949", "mission": "IGN 1949 F 1322-1522, 1/25 000",
+      "ref": "ORTHOIMAGERY.ORTHOPHOTOS.1950-1965", "focale": 125.0, "format": 180.0,
+      "couleur": false, "zmax": 2, "s": 2.0, "cadre_median": true, "dates": ["1949-06-13"]
+    },
+    "1976": {
+      "ds": "1521-0041", "titre": "Mai 1976", "mission": "IGN 1976 FR 2793, 1/14 500",
+      "ref": "ORTHOIMAGERY.ORTHOPHOTOS.1965-1980", "focale": 151.87, "format": 230.0,
+      "couleur": false, "zmax": 3, "s": 4.0, "dates": ["1976-05-14"]
+    },
+    "1992": {
+      "ds": "92SAA1542", "titre": "Été 1992", "mission": "IGN 1992 FD 49, 1/25 000, couleur",
+      "ref": "ORTHOIMAGERY.ORTHOPHOTOS.1980-1995", "focale": 153.0, "format": 230.0,
+      "couleur": true, "zmax": 2, "s": 3.0, "recalage_global": true, "dates": ["1992-05-19", "1992-07-30"]
+    }
+  }
+}
