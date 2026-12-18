@@ -1,6 +1,6 @@
 # Champtocé-sur-Loire vue du ciel, 1949, 1976 et 1992
 
-Trois orthomosaïques navigables de Champtocé-sur-Loire (Maine-et-Loire, code postal 49123), assemblées à partir de photographies aériennes verticales de l'IGN : le 13 juin 1949, le 14 mai 1976 et l'été 1992 (couleur). On passe de l'une à l'autre, on les compare entre elles ou avec les photographies et le plan actuels de l'IGN, et une visite commentée en 10 étapes raconte ce qui a changé.
+Trois orthomosaïques navigables de Champtocé-sur-Loire (Maine-et-Loire, code postal 49123), assemblées à partir de photographies aériennes verticales de l'IGN : le 13 juin 1949, le 14 mai 1976 et l'été 1992 (couleur). On passe de l'une à l'autre, on les compare entre elles ou avec les photographies et le plan actuels de l'IGN, et une visite commentée en 11 étapes raconte ce qui a changé.
 
 **Voir la carte : https://champtoce.vercel.app**
 

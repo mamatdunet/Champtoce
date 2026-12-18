@@ -15,6 +15,13 @@ window.VISITE=[
   {"s":"La forteresse gardait la vallée et percevait un péage. Habitée jusqu'au milieu du XVIIe siècle, elle tombe ensuite en ruine.","v":"La forteresse gardait la vallée et percevait un péage. Habitée jusqu'au milieu du dix-septième siècle, elle tombe ensuite en ruine."},
   {"s":"Inscrites monument historique en 1926, les ruines n'ont pas bougé depuis 1949. C'est tout autour qu'on verra le bourg changer.","v":"Inscrites monument historique en dix-neuf cent vingt-six, les ruines n'ont pas bougé depuis quarante-neuf. C'est tout autour qu'on verra le bourg changer.","im":1,"bat":1}
 ]},
+{"t":"Six châteaux","a":"1949","f":"auj","x":407950,"y":6710400,"z":-1.5,"seq":[
+  {"s": "Le château de Gilles de Rais n'est pas le seul de Champtocé : la commune en compte au moins six, presque tous au nord du bourg, au-delà des photographies anciennes.", "im": 1, "zone": [{"f": "chateau", "n": "Les ruines"}, {"f": "lancrau", "n": "Lancrau"}, {"r": [406046, 6712269, 70], "n": "Beauchesne"}, {"r": [406030, 6711209, 50], "n": "Château sans nom"}, {"f": "vauboisseau", "n": "Le Vauboisseau"}, {"f": "pin", "n": "Le Pin"}], "lien": {"t": "Champtocé-sur-Loire, lieux et monuments (Wikipédia)", "u": "https://fr.wikipedia.org/wiki/Champtoc%C3%A9-sur-Loire#Lieux_et_monuments"}},
+  {"s": "Juste au nord du bourg, Lancrau, des XVe et XIXe siècles : sa chapelle est inscrite aux monuments historiques depuis 1963.", "v": "Juste au nord du bourg, Lancrau, des quinzième et dix-neuvième siècles : sa chapelle est inscrite aux monuments historiques depuis mille neuf cent soixante-trois.", "zone": [{"f": "lancrau", "n": "Lancrau"}]},
+  {"s": "Plus loin, Beauchesne, construit au XVIIIe siècle et inscrit en 1977 ; un kilomètre au sud, près des Acacias, un autre château que la carte ne nomme pas.", "v": "Plus loin, Beauchesne, construit au dix-huitième siècle et inscrit en mille neuf cent soixante-dix-sept ; un kilomètre au sud, près des Acacias, un autre château que la carte ne nomme pas.", "zone": [{"r": [406046, 6712269, 70], "n": "Beauchesne"}, {"r": [406030, 6711209, 50], "n": "Château sans nom"}]},
+  {"s": "Vers l'est, le Vauboisseau, et le Pin, dont les jardins portent le label « jardin remarquable ».", "zone": [{"f": "vauboisseau", "n": "Le Vauboisseau"}, {"f": "pin", "n": "Le Pin"}]},
+  {"s": "Au départ, il y a la forteresse, première place forte de l'Anjou sur la rive droite de la Loire, avec son péage ; autour d'elle, du XVe au XIXe siècle, d'autres demeures sont venues s'installer dans la campagne.", "v": "Au départ, il y a la forteresse, première place forte de l'Anjou sur la rive droite de la Loire, avec son péage ; autour d'elle, du quinzième au dix-neuvième siècle, d'autres demeures sont venues s'installer dans la campagne.", "zone": [{"f": "chateau", "n": "La forteresse"}, {"f": "lancrau", "n": "Lancrau"}, {"r": [406046, 6712269, 70], "n": "Beauchesne"}, {"r": [406030, 6711209, 50], "n": "Château sans nom"}, {"f": "vauboisseau", "n": "Le Vauboisseau"}, {"f": "pin", "n": "Le Pin"}]}
+]},
 {"t":"Le pont de Montjean","a":"1949","f":"1976","x":408960,"y":6706450,"z":1.5,"seq":[
   {"s":"Au sud, un pont de près de cinq cents mètres franchit la Loire vers Montjean.","zone":[{"ln":[[408838,6706170],[409099,6706631]],"n":"Le pont"}],"lien":{"t":"Pont de Montjean-sur-Loire (Wikipédia)","u":"https://fr.wikipedia.org/wiki/Pont_de_Montjean-sur-Loire"}},
   {"s":"En juin 1949, il est tout neuf. Le premier pont, inauguré en 1850, avait été remplacé en 1927 par un pont suspendu.","v":"En juin quarante-neuf, il est tout neuf. Le premier pont, inauguré en mille huit cent cinquante, avait été remplacé en dix-neuf cent vingt-sept par un pont suspendu."},
@@ -41,7 +48,7 @@ window.VISITE=[
   {"s":"Cette année-là, l'eau si basse laisse deviner, près de la rive, un dolmen immergé jusque-là inconnu.","zone":[{"r":[407372,6708354,30],"n":"Le dolmen"}]},
   {"s":"Sept dalles de grès dressées, qui dépassent à peine du fond vaseux, forment une chambre d'environ cinq mètres sur deux."},
   {"s":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en 1978 dans le Bulletin de la Société préhistorique française.","v":"Le préhistorien Michel Gruet et son équipe en relèvent le plan, publié en soixante-dix-huit dans le Bulletin de la Société préhistorique française."},
-  {"s":"En 1992, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habité depuis le Néolithique.","v":"En quatre-vingt-douze, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habité depuis le Néolithique.","im":1}
+  {"s":"En 1992, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habitée depuis le Néolithique.","v":"En quatre-vingt-douze, l'eau est revenue. Le monument, submergé, est invisible du ciel, mais il rappelle que cette vallée est habitée depuis le Néolithique.","im":1}
 ]},
 {"t":"La carrière de l'ouest","a":"1949","f":"1976","x":407450,"y":6708520,"z":2,"seq":[
   {"s":"Juste au-dessus, contre la voie ferrée, le sol est à vif : une carrière, desservie en 1949 par des voies qui rejoignent la ligne de chemin de fer.","v":"Juste au-dessus, contre la voie ferrée, le sol est à vif : une carrière, desservie en quarante-neuf par des voies qui rejoignent la ligne de chemin de fer.","zone":[{"f":"carriere","n":"La carrière"}]},
@@ -53,7 +60,7 @@ window.VISITE=[
   {"s":"À l'est, la ligne de Tours à Saint-Nazaire dessert la gare de Champtocé. En 1949, deux longs hangars bordent les voies, au milieu des champs.","v":"À l'est, la ligne de Tours à Saint-Nazaire dessert la gare de Champtocé. En quarante-neuf, deux longs hangars bordent les voies, au milieu des champs.","zone":[{"f":"hangars","n":"Les hangars"}]},
   {"s":"En 1971, une usine s'installe ici, à côté de la gare.","v":"En soixante et onze, une usine s'installe ici, à côté de la gare."},
   {"s":"En 1992, ses ateliers couvrent déjà plusieurs hectares.","v":"En quatre-vingt-douze, ses ateliers couvrent déjà plusieurs hectares.","im":1},
-  {"s":"Elle emploie aujourd'hui environ trois cents personnes. La gare, elle, a été déplacée, et son ancien bâtiment démoli."}
+  {"s":"Elle emploie aujourd'hui environ trois cents personnes. La gare, elle, a été déplacée, et son ancien bâtiment démoli.","f":"auj","zone":[{"f":"usine","n":"L'usine"}]}
 ]},
 {"t":"Le bourg grandit","a":"1949","f":"1992","x":408550,"y":6708550,"z":1.8,"seq":[
   {"s":"En 1949, le bourg tient tout entier entre la route nationale et la voie ferrée, serré autour de l'église Saint-Pierre.","v":"En quarante-neuf, le bourg tient tout entier entre la route nationale et la voie ferrée, serré autour de l'église Saint-Pierre.","zone":[{"f":"eglise","n":"L'église"}]},
@@ -61,7 +68,7 @@ window.VISITE=[
   {"s":"En 1992, le bourg a franchi la route vers le nord : des rues en boucle, des dizaines de maisons, un stade.","v":"En quatre-vingt-douze, le bourg a franchi la route vers le nord : des rues en boucle, des dizaines de maisons, un stade.","im":1,"zone":[{"f":"lotissements","n":"Les lotissements"}]},
   {"s":"La commune compte 1320 habitants en 1975, 1335 en 1990 : la croissance est lente, mais le bourg s'étale.","v":"La commune compte mille trois cent vingt habitants en soixante-quinze, mille trois cent trente-cinq en quatre-vingt-dix : la croissance est lente, mais le bourg s'étale.","bat":1}
 ]},
-{"t":"Aujourd'hui","a":"1992","f":"auj","seq":[
+{"t":"Aujourd'hui","a":"1992","f":"auj","x":408750,"y":6708450,"z":0.5,"seq":[
   {"s":"Revenons à aujourd'hui. Champtocé compte plus de 1800 habitants.","v":"Revenons à aujourd'hui. Champtocé compte plus de mille huit cents habitants.","im":1},
   {"s":"Les lotissements ont continué de gagner les champs au nord du bourg, et l'usine de l'est s'est encore agrandie."},
   {"s":"Mais les grandes lignes du paysage n'ont pas bougé : le château sur son éperon, la boire, les prairies, et la Loire qui déplace ses sables.","im":0,"bat":1},

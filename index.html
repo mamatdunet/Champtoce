@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Champtocé-sur-Loire vue du ciel, 1949, 1976, 1992</title>
-<meta name="description" content="Trois missions aériennes de l'IGN (1949, 1976, 1992) assemblées et redressées, à comparer avec aujourd'hui, et une visite commentée en 10 étapes.">
+<meta name="description" content="Trois missions aériennes de l'IGN (1949, 1976, 1992) assemblées et redressées, à comparer avec aujourd'hui, et une visite commentée en 11 étapes.">
 <style>
 /* Plan : la carte occupe tout l'écran ; un cartouche discret, façon marge de cliché IGN, en haut à gauche. */
 :root{
@@ -250,7 +250,7 @@ body.docu #epoque{display:block}
       </div>
     </div>
   </div>
-  <button id="visiter" type="button">▶ Visite commentée : 75 ans en 10 étapes</button>
+  <button id="visiter" type="button">▶ Visite commentée : 75 ans en 11 étapes</button>
   <div id="bloc-montrer"><label><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label></div>
   <details id="lieux" open>
     <summary id="titre-lieux">Les lieux qui ont changé</summary>
@@ -291,7 +291,8 @@ body.docu #epoque{display:block}
   // Grille des tuiles (fabrication/missions.json) : niveau NZ à RES mètres par pixel, tuiles de TS pixels, coin nord-ouest X0, Y1
   var X0=406600, Y1=6709800, RES=0.25, NZ=3, TS=2048, R0=RES*Math.pow(2,NZ);
   var crs=L.extend({},L.CRS.Simple,{code:'EPSG:2154',transformation:new L.Transformation(1/R0,-X0/R0,-1/R0,Y1/R0)});
-  var map=L.map('carte',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false,maxBoundsViscosity:0.6});
+  (function(){var o=L.GridLayer.prototype._initTile;L.GridLayer.include({_initTile:function(t){o.call(this,t);var s=this.getTileSize();t.style.width=s.x+1+'px';t.style.height=s.y+1+'px';}});})(); // pas de jointures visibles entre tuiles aux zooms fractionnaires
+  var map=L.map('carte',{crs:crs,minZoom:-2,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false,maxBoundsViscosity:0.6});
   L.control.zoom({position:'bottomright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
   L.control.scale({imperial:false,position:'bottomleft',maxWidth:160}).addTo(map);
   var Couche=L.TileLayer.extend({
@@ -312,11 +313,11 @@ body.docu #epoque{display:block}
   function el(id){return document.getElementById(id);}
   function autre(){var v=el('fond').value;return v.charAt(0)==='a'?v.slice(1):'';}
   function nom(a){return ANS[a]?ANS[a].nom:"Aujourd'hui";}
-  function couche(a,o){return new Couche('',L.extend({idx:TI[a]||{},dir:'tiles/'+a+'/',tileSize:TS,minZoom:0,maxNativeZoom:ANS[a].nat,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false},o));}
+  function couche(a,o){return new Couche('',L.extend({idx:TI[a]||{},dir:'tiles/'+a+'/',tileSize:TS,minZoom:-2,minNativeZoom:0,maxNativeZoom:ANS[a].nat,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false},o));}
   var photo=couche(an,{pane:'photo'}).addTo(map);
   photo.setZIndex(5);
   var emprise=L.latLngBounds([6705800,406600],[6709800,410600]);
-  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.4));
+  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.8));
   // Lambert-93 vers longitude/latitude (formules IGN, ellipsoïde GRS80)
   function versWgs(x,y){var n=0.7256077650532670,C=11754255.426096,xs=700000,ys=12655612.049876,e=0.0818191910428158;
     var dx=x-xs,dy=y-ys,Rr=Math.sqrt(dx*dx+dy*dy),g=Math.atan(-dx/dy),lon=g/n+3*Math.PI/180,Li=-Math.log(Rr/C)/n;
@@ -354,7 +355,7 @@ body.docu #epoque{display:block}
   function disposer(){
     var d=double(),cle=d?mode:'';
     if(d&&!map2){
-      map2=L.map('carte2',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false});
+      map2=L.map('carte2',{crs:crs,minZoom:-2,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false});
       map2.setView(map.getCenter(),map.getZoom(),{animate:false});map2.on('mousemove click',lire);suivre(map,map2);suivre(map2,map);}
     if(fond){var cible=d?map2:map;if(!cible.hasLayer(fond)){fond.remove();fond.addTo(cible);}}
     if(cle===etat)return;
@@ -389,7 +390,7 @@ body.docu #epoque{display:block}
     if(fond){fond.remove();fond=null;}
     var a=autre();
     if(a){fond=couche(a,{zIndex:1}).addTo(map);}
-    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1,updateWhenIdle:false}).addTo(map);}
+    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,minZoom:-2,maxZoom:NZ+2,zIndex:1,updateWhenIdle:false}).addTo(map);}
     appliquer();
   });
   function options(){Array.prototype.forEach.call(el('fond').options,function(o){if(o.value.charAt(0)==='a'){o.hidden=o.disabled=o.value==='a'+an;}});}
@@ -461,7 +462,7 @@ body.docu #epoque{display:block}
   // la synthèse vocale du navigateur prend le relais, ou à défaut l'étape dure le temps de la lecture.
   var VISITE=window.VISITE||[],TRACES=window.TRACES||{},REPERES=window.REPERES||[];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier=false,voix='',dit=null,ditFini=false;
+  var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier={},voix='',dit=null,ditFini=false;
   var cmpF='',T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
   var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
   map.createPane('projo').style.zIndex=450;map.getPane('projo').style.pointerEvents='none';
@@ -561,9 +562,9 @@ body.docu #epoque{display:block}
   function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
   function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien
     var e=VISITE[i];voix='';j0=j0||0;
-    if(son&&!sansFichier){
+    if(son&&!sansFichier[i]){
       voix='f';if(!audio)audio=new Audio();
-      audio.onerror=function(){sansFichier=true;if(etape===i&&joue)parler(i);};
+      audio.onerror=function(){sansFichier[i]=true;if(etape===i&&joue)parler(i);};
       audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';audio.defaultPlaybackRate=audio.playbackRate=vit;
       var pr=audio.play();if(pr&&pr.catch)pr.catch(function(x){if(x&&x.name==='NotAllowedError'&&etape===i)jouer(false);});
       D=(REPERES[i]&&REPERES[i].d)||estime(e);minuter(i);T=0;return;
