@@ -179,7 +179,7 @@ body.docu #cartouche{display:none}
 #figure figcaption{margin-top:5px;font-size:11px;line-height:1.35}
 #figure a{color:var(--encre)}
 body.docu #epoque{display:block}
-@media (max-width:600px){#epoque{font-size:24px}#figure{top:60px;right:12px;width:62vw}}
+@media (max-width:600px){#epoque{font-size:24px}#figure{top:60px;right:12px;width:44vw}}
 @media (min-width:641px){
   /* grand écran : la phrase dite s'affiche en sous-titre au-dessus d'un lecteur compact, sur deux lignes, qui laisse voir la photo */
   #notice.visite{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;bottom:14px;width:min(640px,calc(100% - 24px));padding:6px 12px 8px;border-top-width:3px;background:rgba(243,241,234,.94)}
@@ -317,7 +317,7 @@ body.docu #epoque{display:block}
   var photo=couche(an,{pane:'photo'}).addTo(map);
   photo.setZIndex(5);
   var emprise=L.latLngBounds([6705800,406600],[6709800,410600]);
-  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.8));
+  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(1.5));
   // Lambert-93 vers longitude/latitude (formules IGN, ellipsoïde GRS80)
   function versWgs(x,y){var n=0.7256077650532670,C=11754255.426096,xs=700000,ys=12655612.049876,e=0.0818191910428158;
     var dx=x-xs,dy=y-ys,Rr=Math.sqrt(dx*dx+dy*dy),g=Math.atan(-dx/dy),lon=g/n+3*Math.PI/180,Li=-Math.log(Rr/C)/n;
@@ -521,7 +521,12 @@ body.docu #epoque{display:block}
     });
   }
   function etroit(){return map.getSize().x<700;}
-  function marges(){return {paddingTopLeft:[20,etroit()?58:70],paddingBottomRight:[20,el('notice').offsetHeight+(etroit()?22:80)]};}
+  function avecFig(s){return !!s.fig&&!(etroit()&&s.zone&&s.zone.length>2);} // sur téléphone, pas d'illustration quand la phrase montre plus de deux lieux : la carte a besoin de la place
+  function figRect(){ // place que prend l'illustration de la phrase en cours, en haut à droite (calculée même si elle n'est pas encore affichée)
+    var s=etape>=0&&seg>=0&&VISITE[etape].seq[seg];if(!s||!avecFig(s)||!son)return null;
+    var W=map.getSize().x,w=etroit()?W*.44:Math.min(380,W*.44),t=etroit()?60:16;return {g:W-(etroit()?12:16)-w,h:t,w:w,b:t+w*.75+40};}
+  function marges(){var m={paddingTopLeft:[20,etroit()?58:70],paddingBottomRight:[20,el('notice').offsetHeight+(etroit()?Math.max(60,el('n-texte').offsetHeight)+22:80)]},f=figRect();
+    if(f){if(etroit())m.paddingTopLeft[1]=f.b+40;else m.paddingBottomRight[0]=f.w+40;}return m;}
   function cadre(v){ // petit écran : on recule d'un cran et on remonte le sujet au-dessus du panneau
     if(v.length===4)return v; // sur grand écran aussi, le sujet remonte au-dessus du lecteur et des sous-titres
     var z=v[2]-(etroit()?1:0),p=map.project([v[1],v[0]],z);p.y+=(el('notice').offsetHeight+(etroit()?-40:50))/2;var c=map.unproject(p,z);return [c.lng,c.lat,z];}
@@ -547,11 +552,12 @@ body.docu #epoque{display:block}
     Array.prototype.forEach.call(n.children,function(sp,k){sp.classList.toggle('ici',k===ici);});
     var ls=(son?[q[ici]]:q).filter(function(s){return s.lien;}),pl=el('n-lien');pl.hidden=!ls.length;
     if(ls.length){pl.firstChild.textContent=ls[0].lien.t;pl.firstChild.href=ls[0].lien.u;}
-    var fs=(son?[q[ici]]:[]).filter(function(s){return s.fig;}),fg=el('figure');fg.hidden=!fs.length; // une illustration, le temps d'une phrase
+    var fs=(son?[q[ici]]:[]).filter(avecFig),fg=el('figure');fg.hidden=!fs.length; // une illustration, le temps d'une phrase
     if(fs.length){var f=fs[0].fig,im=fg.firstChild,a=fg.lastChild.firstChild;if(im.getAttribute('src')!==f.src)im.src=f.src;a.textContent=f.leg;a.href=f.u;}
   }
   function visible(b){ // le lieu tient-il dans la partie de la carte que ne couvrent ni le lecteur ni les sous-titres ?
     var s=map.getSize(),bas=s.y-el('notice').offsetHeight-90,p=map.latLngToContainerPoint([b[3],b[0]]),q=map.latLngToContainerPoint([b[1],b[2]]);
+    var f=figRect();if(f&&q.x>=f.g-30&&p.y<=f.b+40)return false;
     return p.x>=20&&q.x<=s.x-20&&p.y>=70&&q.y<=bas;}
   function entrer(j){var s=VISITE[etape].seq[j];seg=j;manuel=false;soustitre();
     if(s.f&&s.f!==cmpF){cmpF=s.f;if(fond)choisir(cmpVal(cmpF));} // la phrase change d'image de comparaison (pendant que la photo ancienne la cache)

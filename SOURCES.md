@@ -4,6 +4,12 @@
 
 - IGN, [Remonter le temps](https://remonterletemps.ign.fr/) : missions 1322-0011 (13 juin 1949), 1521-0041 (14 mai 1976) et 92SAA1542 (19 mai et 30 juillet 1992). Licence ouverte Etalab.
 - IGN, Géoplateforme : catalogue des prises de vue (WFS `pva:image`), orthophotographies historiques (1950-1965, 1965-1980, 1980-1995) et actuelles, plan IGN, modèle numérique de terrain RGE ALTI, https://data.geopf.fr/.
+- Photographies des châteaux (Wikimedia Commons), réduites à 800 px de large dans `images/` :
+  - ruines : [Champtocé-sur-Loire - Ruines (1).jpg](https://commons.wikimedia.org/wiki/File:Champtoc%C3%A9-sur-Loire_-_Ruines_(1).jpg), Selbymay, CC BY-SA 3.0 ;
+  - forteresse au-dessus de la Romme : [Pont sur la Romme et château de Champtocé.JPG](https://commons.wikimedia.org/wiki/File:Pont_sur_la_Romme_et_ch%C3%A2teau_de_Champtoc%C3%A9.JPG), Liger-Loire, CC BY-SA 3.0 ;
+  - Beauchesne : [Beauchesne.png](https://commons.wikimedia.org/wiki/File:Beauchesne.png), Paul Saint-Bris, domaine public ;
+  - le Pin : [Champtocé-sur-Loire (49) Château du Pin - 03.jpg](https://commons.wikimedia.org/wiki/File:Champtoc%C3%A9-sur-Loire_(49)_Ch%C3%A2teau_du_Pin_-_03.jpg), GO69, CC BY 4.0.
+  Aucune photographie libre de Lancrau, du Vauboisseau ni du château sans nom n'a été trouvée sur Commons.
 
 ## Faits de la visite commentée
 
