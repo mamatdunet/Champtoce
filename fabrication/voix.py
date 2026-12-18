@@ -12,7 +12,6 @@ Voix par défaut : Claire Estelle (6vTyAgAT8PncODBcLjRf), modèle eleven_v3.
     python3 fabrication/voix.py --voix   # liste les voix du compte
     python3 fabrication/voix.py          # fabrique toutes les étapes avec la voix par défaut
     python3 fabrication/voix.py ID 3 7   # refait seulement les étapes 3 et 7, avec la voix ID
-    python3 fabrication/voix.py --chanson  # chante fabrication/chanson.txt dans audio/chanson.mp3
 
 Aucune dépendance hors de la bibliothèque standard.
 """
@@ -49,8 +48,6 @@ def main():
         for v in json.loads(appel("/voices", cle))["voices"]:
             print(v["voice_id"], v["name"], v.get("labels", {}))
         return
-    if args[:1] == ["--chanson"]:
-        return chanson(cle, args[1] if len(args) > 1 else VOIX)
     if args and not args[0].isdigit():
         voix, args = args[0], args[1:]
     else:
@@ -84,17 +81,6 @@ def main():
         reperes[i - 1] = {"d": round(fins[-1], 2), "t": t}
         print("%s  %d caractères  %d ko  %.1f s  %d phrases" % (os.path.relpath(nom, RACINE), len(texte), len(mp3) // 1024, fins[-1], len(t)))
     open(REPERES, "w", encoding="utf-8").write("window.REPERES=" + json.dumps(reperes, separators=(",", ":")) + ";\n")
-
-
-def chanson(cle, voix):
-    """Une courte chanson : eleven_v3 chante les passages marqués [sings] dans fabrication/chanson.txt."""
-    texte = open(os.path.join(RACINE, "fabrication", "chanson.txt"), encoding="utf-8").read()
-    texte = "\n".join(l for l in texte.splitlines() if l.strip() and not l.startswith("#"))
-    corps = {"text": texte, "model_id": MODELE, "voice_settings": dict(REGLAGES, stability=0.0)}
-    mp3 = appel("/text-to-speech/%s?output_format=mp3_44100_128" % voix, cle, corps)
-    nom = os.path.join(RACINE, "audio", "chanson.mp3")
-    open(nom, "wb").write(mp3)
-    print("%s  %d ko" % (os.path.relpath(nom, RACINE), len(mp3) // 1024))
 
 
 if __name__ == "__main__":
